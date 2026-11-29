@@ -4136,11 +4136,36 @@ function createGraphViz(els) {
             cell.appendChild(d);
           }
         }
+        cell.dataset.r = r;
+        cell.dataset.c = c;
         cell.addEventListener("mousedown", (e) => {
           e.preventDefault();
           startPaint(r, c);
         });
         cell.addEventListener("mouseover", () => applyPaint(r, c));
+        /* Touch: a tap paints one cell, a finger-drag paints a stroke.
+           preventDefault on touchstart also stops the emulated mouse
+           events, so the same stroke is not painted twice. The move /
+           end handlers live on the cell itself, not the grid: painting
+           re-renders the grid, which detaches this cell, but a touch
+           keeps targeting the element it started on, so handlers on
+           that cell keep firing for the whole stroke. */
+        cell.addEventListener("touchstart", (e) => {
+          e.preventDefault();
+          startPaint(r, c);
+        }, { passive: false });
+        cell.addEventListener("touchmove", (e) => {
+          if (!paintMode) return;
+          e.preventDefault();
+          const touch = e.touches[0];
+          const under = document.elementFromPoint(touch.clientX, touch.clientY);
+          const hit = under ? under.closest(".grid-cell") : null;
+          if (hit && hit.dataset.r !== undefined) {
+            applyPaint(Number(hit.dataset.r), Number(hit.dataset.c));
+          }
+        }, { passive: false });
+        cell.addEventListener("touchend", finishPaint);
+        cell.addEventListener("touchcancel", finishPaint);
         gridEl.appendChild(cell);
       }
     }
@@ -4506,6 +4531,11 @@ function createGraphViz(els) {
   /* A paint stroke can end outside the grid, so the release is
      watched on the whole document. */
   document.addEventListener("mouseup", finishPaint);
+  /* Same for a touch stroke: lifting the finger ends it. (The
+     primary end handlers sit on the grid cells; this is a fallback
+     for a stroke whose target cell is still in the document.) */
+  document.addEventListener("touchend", finishPaint);
+  document.addEventListener("touchcancel", finishPaint);
 
   render();
   setStatus(statusPlaceholder());

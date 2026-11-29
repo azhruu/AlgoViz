@@ -102,11 +102,67 @@ footer{text-align:center;color:var(--muted);padding:34px 16px;font-size:14px}
 .controls button:disabled{opacity:.45;cursor:default}
 .controls button:disabled:hover{border-color:#26336b}
 
+/* Mobile layout pass — phones first, no horizontal page scroll:
+   the nav collapses to a scrollable row, controls and buttons grow to
+   44px touch targets, the stage shrinks, node circles shrink, and the
+   hash buckets and panels stack single-column. The tree / graph / heap
+   canvases already scroll inside their own stage (overflow-x: auto),
+   so a wide tree never forces the whole page sideways. */
 @media (max-width:640px){
-  .stage{height:230px}
-  body.racing .stages{grid-template-columns:1fr}
-  .nav nav a{margin-left:12px;font-size:14px}
+  .nav{padding:12px 14px;gap:12px}
+  .logo{font-size:20px;flex:0 0 auto}
+  .nav nav{display:flex;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+  .nav nav a{margin-left:14px;font-size:14px}
+  .nav nav a:first-child{margin-left:0}
+
+  .hero{padding:52px 16px 36px}
+  .hero p{font-size:16px}
+
+  .panel{margin:16px 12px;padding:16px 14px}
+  .grid-section{padding:0 12px}
+  .grid{grid-template-columns:1fr}
+
+  .controls{gap:10px}
+  .controls label{flex:1 1 140px}
+  .controls select,.controls button,.controls input[type=text],.controls input[type=number]{min-height:44px;touch-action:manipulation}
+  .controls input[type=range]{width:100%}
+  .controls input[type=text]{width:100%}
+  .controls .custom-array{flex:1 1 100%}
+  .controls .race-toggle{flex:1 1 100%;justify-content:flex-start}
+  .controls button{flex:1 1 auto}
+
+  .stage{height:200px}
+  .stats{gap:8px 18px;font-size:13px}
+  .case-notes{font-size:13px}
+  .pseudocode{font-size:12.5px}
+
   .stack-area{grid-template-columns:1fr}
+  .bst-node,.graph-node,.avl-node,.heap-node{width:44px;height:44px;font-size:16px}
+  .heap-cell{min-width:48px;font-size:16px}
+  .queue-box,.ll-node,.dll-node{min-width:56px;font-size:16px}
+  .hash-bucket{flex-wrap:wrap}
+  .hash-bucket-label{flex:1 1 100%}
+  .hanoi-disc{font-size:13px}
+  .fib-node{font-size:12px;padding:5px 9px}
+  .dijkstra-grid{gap:3px}
+  .grid-cell{font-size:12px}
+  .grid-cell .cell-weight{font-size:12px}
+  .grid-cell .cell-dist{font-size:8px}
+  /* Finger-drag paints walls on the grid instead of scrolling the page. */
+  .dijkstra-grid{touch-action:none}
+
+  body.racing .stages{grid-template-columns:1fr}
+}
+
+@media (max-width:480px){
+  .nav{padding:10px 12px}
+  .hero{padding:40px 14px 28px}
+  .hero h1{font-size:30px}
+  .panel{margin:12px 8px;padding:14px 12px}
+  .stage{height:180px}
+  .controls label{flex:1 1 100%}
+  .bst-node,.graph-node,.avl-node,.heap-node{width:40px;height:40px;font-size:15px}
+  .bst-stage,.graph-stage,.avl-stage,.heap-stage{min-height:260px}
 }
 
 /* Queue visualizer — a horizontal row of boxes, front on the left and
