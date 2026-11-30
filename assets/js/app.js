@@ -455,12 +455,13 @@ $("sizeRange").addEventListener("input", () => {
   clearCustomError();
   build();
 });
-$("shuffleBtn").addEventListener("click", () => {
+$("shuffleBtn").addEventListener("click", shuffle);
+function shuffle() {
   customArray = null;
   $("customArrayInput").value = "";
   clearCustomError();
   build();
-});
+}
 $("applyArrayBtn").addEventListener("click", () => {
   const { values, error } = parseCustomArray($("customArrayInput").value);
   if (error) {
@@ -490,20 +491,51 @@ $("raceToggle").addEventListener("change", (e) => {
   document.body.classList.toggle("racing", raceMode);
   build();
 });
-$("playBtn").addEventListener("click", (e) => {
+/* The same actions the buttons run, shared with the keyboard shortcuts. */
+function togglePlay() {
+  const btn = $("playBtn");
   if (raceMode) {
     if (player.playing || playerB.playing) { player.stop(); playerB.stop(); }
     else { player.play(); playerB.play(); }
-    e.target.textContent = (player.playing || playerB.playing) ? "⏸ Pause" : "▶ Play";
+    btn.textContent = (player.playing || playerB.playing) ? "⏸ Pause" : "▶ Play";
   } else {
     player.toggle();
-    e.target.textContent = player.playing ? "⏸ Pause" : "▶ Play";
+    btn.textContent = player.playing ? "⏸ Pause" : "▶ Play";
   }
-});
-$("stepBtn").addEventListener("click", () => {
+}
+function stepOnce() {
   player.stop();
   player.step();
   if (raceMode) { playerB.stop(); playerB.step(); }
+}
+function restartPlayback() {
+  player.restart();
+  if (raceMode) playerB.restart();
+  $("playBtn").textContent = "▶ Play";
+}
+$("playBtn").addEventListener("click", togglePlay);
+$("stepBtn").addEventListener("click", stepOnce);
+
+/* Keyboard shortcuts — Space play/pause, → step, ← restart, S shuffle.
+   Ignored while typing in a field, so Space still types spaces there;
+   a focused button is blurred first so Space does not also click it. */
+document.addEventListener("keydown", (e) => {
+  const t = e.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (t && t.tagName === "BUTTON") t.blur();
+  if (e.key === " ") {
+    e.preventDefault();
+    if (!$("playBtn").hidden) togglePlay();
+  } else if (e.key === "ArrowRight") {
+    e.preventDefault();
+    if (!$("stepBtn").hidden) stepOnce();
+  } else if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    if (!$("playBtn").hidden) restartPlayback();
+  } else if (e.key === "s" || e.key === "S") {
+    if (!$("shuffleBtn").hidden) shuffle();
+  }
 });
 
 build();

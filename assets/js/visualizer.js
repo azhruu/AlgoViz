@@ -89,6 +89,13 @@ class Player {
       this.stats.status.textContent = "Paused";
   }
 
+  restart() {
+    this.stop();
+    this.pos = -1;
+    this.render(this.frames[0] || { arr: [], comparisons: 0, swaps: 0 });
+    this.stats.status.textContent = "Ready";
+  }
+
   toggle() { this.playing ? this.stop() : this.play(); }
 }
 

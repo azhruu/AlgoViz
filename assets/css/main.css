@@ -37,6 +37,8 @@ a:hover{text-decoration:underline}
 .controls input[type=number]:focus{outline:none;border-color:var(--accent)}
 .controls .custom-array{flex:1 1 260px}
 .custom-error{margin-top:14px;padding:10px 14px;border:1px solid var(--danger);border-radius:10px;background:rgba(255,93,122,.08);color:var(--danger);font-weight:700;font-size:14px}
+.shortcuts-hint{margin:12px 2px 0;color:var(--muted);font-size:13px}
+.shortcuts-hint kbd{background:var(--panel2);border:1px solid #26336b;border-bottom-width:2px;border-radius:6px;padding:1px 7px;font-family:inherit;font-size:12px;color:var(--text)}
 .controls .race-toggle{flex-direction:row;align-items:center;gap:8px;justify-content:center;padding-bottom:9px;color:var(--text);font-weight:700;cursor:pointer;white-space:nowrap}
 .controls .race-toggle input{accent-color:var(--accent2);width:16px;height:16px;cursor:pointer}
 

@@ -43,5 +43,5 @@ Tick items off as they land.
 - [x] GitHub Pages deployment + live demo link in README
 - [x] Screenshots / GIFs in README
 - [x] Mobile layout pass
-- [ ] Keyboard shortcuts (space = play/pause)
+- [x] Keyboard shortcuts (Space = play/pause, → = step, ← = restart, S = shuffle)
 - [ ] Complexity comparison table page
