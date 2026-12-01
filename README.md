@@ -32,6 +32,7 @@ Algorithms click when you can *see* them. AlgoViz turns the classic DSA syllabus
 - ⌨️ **Custom array input** — type your own numbers (comma or space separated) and visualize any array you like, with validation and clear error messages
 - 📊 **Live stats** — step counter (Step X / Y), comparisons, swaps/writes and complexity for each run
 - 📈 **Best / average / worst case notes** — the selected algorithm's complexity in each case, plus a one-line note on when it shines
+- 📋 **Complexity comparison page** — every algorithm in the app side by side in sortable tables (sorting, searching & data structures, graphs & recursion), with a filter to find one and a click on any name to open it in the visualizer
 - 📝 **Synced pseudocode** — the currently executing line is highlighted as the animation runs
 - 🏁 **Race mode** — run two sorting algorithms side by side on the same array and see which finishes first
 - 🔍 **Linear search visualizer** — watch the scan check each element in turn, with a target picker (type your own, or one is auto-picked from the array) and a clear found / not-found result
@@ -63,6 +64,7 @@ Algorithms click when you can *see* them. AlgoViz turns the classic DSA syllabus
 | Data structures | Stack (push / pop / peek) · Queue (enqueue / dequeue / peek) · Linked List (insert head / tail / index, delete, search, reverse) · Doubly Linked List (traverse forward / backward, insert head / tail / index, delete, search, reverse) · Binary Search Tree (insert / search on a node canvas, inorder / preorder / postorder traversals) · AVL Tree (self-balancing insert, balance-factor badges, LL / RR / LR / RL rotation animations) · Hash Table (insert / search / delete, h(key) = key mod 8, chaining collisions, load factor + collision count) · Heap (min/max insert & extract, tree + array views, mode switch re-heapifies) |
 | Graphs | BFS (level-by-level walk on an 8-node graph, live queue + visit order, any start node) · DFS (deep-first walk on the same graph, live stack + visit order, any start node) · Dijkstra (cheapest path on a 12×7 weighted grid, live frontier + settle order, drag-to-paint walls with mouse or touch, new-grid button) · A* (guided search on the same grid, frontier ordered by f = g + h, drag-to-paint walls with mouse or touch, new-grid button) |
 | Recursion | Tower of Hanoi (optimal 2ⁿ − 1-move solution, animated Solve, single-step, or 3-disc demo, 3–6 discs, live move count vs optimal) · Fibonacci recursion tree (n 2–8, step-through call/return events, live call stack, returned values on the tree, repeated-subproblem log) |
+| Complexity | Comparison tables for every algorithm — sorting, searching & data structures, graphs & recursion — sortable by best / average / worst case or space, filterable by name, click a name to open it in the visualizer |
 
 ## Roadmap
 

@@ -44,4 +44,4 @@ Tick items off as they land.
 - [x] Screenshots / GIFs in README
 - [x] Mobile layout pass
 - [x] Keyboard shortcuts (Space = play/pause, → = step, ← = restart, S = shuffle)
-- [ ] Complexity comparison table page
+- [x] Complexity comparison table page

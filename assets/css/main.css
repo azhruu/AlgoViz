@@ -436,3 +436,31 @@ footer{text-align:center;color:var(--muted);padding:34px 16px;font-size:14px}
 .heap-status{margin-top:12px;padding:10px 14px;background:var(--panel2);border:1px solid #1d2749;border-radius:10px;font-size:14px;line-height:1.5}
 .heap-log{list-style:none;margin:12px 0 0;padding:0;color:var(--muted);font-size:14px;line-height:1.7}
 .heap-log li::before{content:"▸ ";color:var(--accent2)}
+
+/* Complexity comparison page — three sortable tables (sorting, searching
+   & structures, graphs & recursion) with a filter and a jump button on
+   every algorithm name that opens it in the visualizer. */
+.complexity-section h3{margin:28px 0 12px}
+.complexity-intro{color:var(--muted);line-height:1.6;margin:0 0 16px}
+.complexity-filter{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);max-width:320px}
+.complexity-filter input{background:var(--panel2);color:var(--text);border:1px solid #26336b;border-radius:9px;padding:9px 13px;font-size:14px}
+.complexity-filter input:focus{outline:none;border-color:var(--accent)}
+.complexity-empty{margin-top:14px;padding:10px 14px;border:1px solid var(--danger);border-radius:10px;background:rgba(255,93,122,.08);color:var(--danger);font-weight:700;font-size:14px}
+.table-wrap{overflow-x:auto}
+.complexity-table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.5}
+.complexity-table th,.complexity-table td{padding:10px 12px;text-align:left;border-bottom:1px solid #1d2749;vertical-align:top}
+.complexity-table thead th{color:var(--muted);font-size:13px;white-space:nowrap}
+.complexity-table th.sortable{cursor:pointer;user-select:none}
+.complexity-table th.sortable:hover{color:var(--accent2)}
+.complexity-table th.sortable[aria-sort="ascending"]::after{content:" ↑";color:var(--accent2)}
+.complexity-table th.sortable[aria-sort="descending"]::after{content:" ↓";color:var(--accent2)}
+.complexity-table td:nth-child(2),.complexity-table td:nth-child(3),
+.complexity-table td:nth-child(4),.complexity-table td:nth-child(5){white-space:nowrap;font-weight:600}
+.complexity-table tbody tr:hover td{background:rgba(108,140,255,.06)}
+.complexity-jump{background:none;border:none;padding:0;color:var(--accent2);font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.complexity-jump:hover{text-decoration:underline}
+.complexity-footnote{color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:18px}
+@media (max-width:640px){
+  .complexity-table{font-size:13.5px}
+  .complexity-table th,.complexity-table td{padding:8px 9px}
+}

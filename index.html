@@ -14,6 +14,7 @@
   <nav>
     <a href="#visualizer">Visualizer</a>
     <a href="#algorithms">Algorithms</a>
+    <a href="#complexity">Complexity</a>
     <a href="#roadmap">Roadmap</a>
     <a href="https://github.com/azhruu/AlgoViz" target="_blank" rel="noopener">GitHub</a>
   </nav>
@@ -427,6 +428,92 @@
   </div>
 </section>
 
+<section id="complexity" class="grid-section complexity-section">
+  <h2>Complexity, compared</h2>
+  <p class="complexity-intro">Every algorithm in AlgoViz, side by side. Click a column header to sort a
+     table by that case, type in the filter to find one algorithm, or click an
+     algorithm's name to open it in the visualizer and watch it run.</p>
+  <label class="complexity-filter">Filter algorithms
+    <input type="text" id="complexityFilter" placeholder="e.g. sort, tree, path…" spellcheck="false">
+  </label>
+  <p id="complexityEmpty" class="complexity-empty" hidden>No algorithm matches that filter.</p>
+
+  <h3>Sorting</h3>
+  <div class="table-wrap">
+  <table class="complexity-table" data-sortable>
+    <thead><tr>
+      <th scope="col">Algorithm</th>
+      <th scope="col" data-sort="best">Best</th>
+      <th scope="col" data-sort="average">Average</th>
+      <th scope="col" data-sort="worst">Worst</th>
+      <th scope="col" data-sort="space">Space</th>
+      <th scope="col">Notes</th>
+    </tr></thead>
+    <tbody>
+      <tr><td><button class="complexity-jump" data-algo="bubble">Bubble Sort</button></td><td data-rank="3">O(n)</td><td data-rank="5">O(n²)</td><td data-rank="5">O(n²)</td><td data-rank="1">O(1)</td><td>Simple and stable — but slow on anything big.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="selection">Selection Sort</button></td><td data-rank="5">O(n²)</td><td data-rank="5">O(n²)</td><td data-rank="5">O(n²)</td><td data-rank="1">O(1)</td><td>Few swaps, but it never adapts — it always scans everything.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="insertion">Insertion Sort</button></td><td data-rank="3">O(n)</td><td data-rank="5">O(n²)</td><td data-rank="5">O(n²)</td><td data-rank="1">O(1)</td><td>Best on nearly sorted input; stable.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="merge">Merge Sort</button></td><td data-rank="4">O(n log n)</td><td data-rank="4">O(n log n)</td><td data-rank="4">O(n log n)</td><td data-rank="3">O(n)</td><td>Always O(n log n) and stable — it pays for it in extra memory.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="quick">Quick Sort</button></td><td data-rank="4">O(n log n)</td><td data-rank="4">O(n log n)</td><td data-rank="5">O(n²)</td><td data-rank="2">O(log n)</td><td>Fastest in practice; the median-of-three pivot keeps the worst case rare.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="heap">Heap Sort</button></td><td data-rank="4">O(n log n)</td><td data-rank="4">O(n log n)</td><td data-rank="4">O(n log n)</td><td data-rank="1">O(1)</td><td>In-place like quick sort, but it never degrades to O(n²).</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Searching &amp; data structures</h3>
+  <div class="table-wrap">
+  <table class="complexity-table" data-sortable>
+    <thead><tr>
+      <th scope="col">Algorithm / Structure</th>
+      <th scope="col" data-sort="best">Best</th>
+      <th scope="col" data-sort="average">Average</th>
+      <th scope="col" data-sort="worst">Worst</th>
+      <th scope="col" data-sort="space">Space</th>
+      <th scope="col">Notes</th>
+    </tr></thead>
+    <tbody>
+      <tr><td><button class="complexity-jump" data-algo="linear">Linear Search</button></td><td data-rank="1">O(1)</td><td data-rank="3">O(n)</td><td data-rank="3">O(n)</td><td data-rank="1">O(1)</td><td>Works on any order — it checks every element in turn.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="binary">Binary Search</button></td><td data-rank="1">O(1)</td><td data-rank="2">O(log n)</td><td data-rank="2">O(log n)</td><td data-rank="1">O(1)</td><td>Sorted input only; it halves the search window each step.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="stack">Stack</button></td><td data-rank="1">O(1)</td><td data-rank="1">O(1)</td><td data-rank="1">O(1)</td><td data-rank="3">O(n)</td><td>Top only — push, pop and peek are all O(1).</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="queue">Queue</button></td><td data-rank="1">O(1)</td><td data-rank="1">O(1)</td><td data-rank="1">O(1)</td><td data-rank="3">O(n)</td><td>Ends only — enqueue and dequeue are both O(1).</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="linkedlist">Linked List</button></td><td data-rank="1">O(1)</td><td data-rank="3">O(n)</td><td data-rank="3">O(n)</td><td data-rank="3">O(n)</td><td>O(1) at the head, O(n) to find anything by value.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="doublylinkedlist">Doubly Linked List</button></td><td data-rank="1">O(1)</td><td data-rank="3">O(n)</td><td data-rank="3">O(n)</td><td data-rank="3">O(n)</td><td>Walks both ways from head or tail; still O(n) to find by value.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="bst">Binary Search Tree</button></td><td data-rank="1">O(1)</td><td data-rank="2">O(log n)</td><td data-rank="3">O(n)</td><td data-rank="3">O(n)</td><td>Balanced input only — sorted input degrades it to a line.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="avl">AVL Tree</button></td><td data-rank="2">O(log n)</td><td data-rank="2">O(log n)</td><td data-rank="2">O(log n)</td><td data-rank="3">O(n)</td><td>Rotations keep it balanced, so the worst case stays O(log n).</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="hashtable">Hash Table</button></td><td data-rank="1">O(1)</td><td data-rank="1">O(1)</td><td data-rank="3">O(n)</td><td data-rank="3">O(n)</td><td>O(1) on average with a good hash; worst case is one long chain.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="heapviz">Heap</button></td><td data-rank="1">O(1)</td><td data-rank="2">O(log n)</td><td data-rank="2">O(log n)</td><td data-rank="3">O(n)</td><td>Peek is O(1); insert and extract cost O(log n).</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Graphs, pathfinding &amp; recursion</h3>
+  <div class="table-wrap">
+  <table class="complexity-table" data-sortable>
+    <thead><tr>
+      <th scope="col">Algorithm</th>
+      <th scope="col" data-sort="best">Best</th>
+      <th scope="col" data-sort="average">Average</th>
+      <th scope="col" data-sort="worst">Worst</th>
+      <th scope="col" data-sort="space">Space</th>
+      <th scope="col">Notes</th>
+    </tr></thead>
+    <tbody>
+      <tr><td><button class="complexity-jump" data-algo="graph" data-traversal="bfs">BFS</button></td><td data-rank="3">O(V + E)</td><td data-rank="3">O(V + E)</td><td data-rank="3">O(V + E)</td><td data-rank="3">O(V)</td><td>Level by level; shortest path on unweighted graphs.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="graph" data-traversal="dfs">DFS</button></td><td data-rank="3">O(V + E)</td><td data-rank="3">O(V + E)</td><td data-rank="3">O(V + E)</td><td data-rank="3">O(V)</td><td>Dives deep first; cycle detection and topological sort.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="graph" data-traversal="dijkstra">Dijkstra</button></td><td data-rank="4">O((V + E) log V)</td><td data-rank="4">O((V + E) log V)</td><td data-rank="4">O((V + E) log V)</td><td data-rank="3">O(V)</td><td>Cheapest path — but only with non-negative weights.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="graph" data-traversal="astar">A*</button></td><td data-rank="3">O(E)</td><td data-rank="3">O(E)</td><td data-rank="6">O(b<sup>d</sup>)</td><td data-rank="3">O(V)</td><td>Dijkstra with a sense of direction — the frontier is ordered by f = g + h.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="hanoi">Tower of Hanoi</button></td><td data-rank="6">O(2<sup>n</sup>)</td><td data-rank="6">O(2<sup>n</sup>)</td><td data-rank="6">O(2<sup>n</sup>)</td><td data-rank="3">O(n)</td><td>2<sup>n</sup> − 1 moves is optimal — no shortcut exists.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="fibonacci">Fibonacci (naive recursion)</button></td><td data-rank="6">O(2<sup>n</sup>)</td><td data-rank="6">O(2<sup>n</sup>)</td><td data-rank="6">O(2<sup>n</sup>)</td><td data-rank="3">O(n)</td><td>It solves the same subproblems over and over — fib(2) five times for fib(6).</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p class="complexity-footnote">n is the number of elements, V vertices, E edges, b the branching
+     factor and d the search depth. Ranks used for sorting are approximate across
+     families — O(V + E) and O(n) sit in the same band because both grow linearly
+     with the size of the input.</p>
+</section>
+
 <section id="roadmap" class="panel roadmap">
   <h2>Built in public</h2>
   <p>AlgoViz grows one complete, tested feature at a time. Follow the progress in
@@ -442,5 +529,6 @@
 <script src="assets/js/searching.js"></script>
 <script src="assets/js/structures.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/complexity.js"></script>
 </body>
 </html>
