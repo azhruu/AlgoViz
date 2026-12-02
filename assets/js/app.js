@@ -57,6 +57,8 @@ let raceMode = false;
 let raceDeclared = false;
 /* Set by "Apply array"; null means a fresh random array each build. */
 let customArray = null;
+/* The array currently on screen (custom or random) — what a share link replays. */
+let currentArray = null;
 /* Search target typed by the user; null means auto-pick a value from the
    array (so the demo usually finds something) on each build. */
 let targetOverride = null;
@@ -65,6 +67,44 @@ const MAX_CUSTOM_VALUE = 999;
 
 /* Parse a comma/space-separated list of whole numbers.
    Returns { values } on success, or { error } with a plain message. */
+const SORTING_KEYS = ["bubble", "selection", "insertion", "merge", "quick", "heap"];
+
+/* Share links: encode the current algorithm (+ race B) and the array on
+   screen into the URL hash, so a link replays the same visualization.
+   Format: #algo=bubble&arr=42,7,19
+           #algo=bubble&race=1&algoB=quick&arr=42,7,19
+   decodeShareState returns null for anything malformed or unknown, so a
+   bad link just loads the default view. */
+function encodeShareState(algo, algoB, race, values) {
+  const parts = ["algo=" + encodeURIComponent(algo)];
+  if (race && SORTING_KEYS.includes(algo) && SORTING_KEYS.includes(algoB)) {
+    parts.push("race=1", "algoB=" + encodeURIComponent(algoB));
+  }
+  if (values && values.length > 0) parts.push("arr=" + values.join(","));
+  return "#" + parts.join("&");
+}
+
+function decodeShareState(hash) {
+  if (!hash || hash.charAt(0) !== "#") return null;
+  const params = new URLSearchParams(hash.slice(1));
+  const algo = params.get("algo");
+  if (!algo || !Object.prototype.hasOwnProperty.call(ALGO_NAMES, algo)) return null;
+  const out = { algo, race: false, algoB: null, values: null };
+  const arr = params.get("arr");
+  if (arr !== null) {
+    const parsed = parseCustomArray(arr);
+    if (parsed.error) return null;
+    out.values = parsed.values;
+  }
+  if (params.get("race") === "1") {
+    const algoB = params.get("algoB");
+    if (!SORTING_KEYS.includes(algo) || !SORTING_KEYS.includes(algoB)) return null;
+    out.race = true;
+    out.algoB = algoB;
+  }
+  return out;
+}
+
 function parseCustomArray(text) {
   const parts = text.split(/[\s,;]+/).filter((p) => p.length > 0);
   if (parts.length < 2)
@@ -172,6 +212,7 @@ function build() {
   // A custom array overrides the size slider until it is cleared
   // (shuffle, or moving the size slider, goes back to random arrays).
   const arr = customArray || randomArray(size);   // one shared array: a fair race
+  currentArray = arr;
   const algo = $("algoSelect").value;
 
   // Searching runs on one stage only: race mode is a sorting feature.
@@ -214,6 +255,7 @@ function build() {
   $("customLabel").hidden = isStructure;
   $("applyArrayBtn").hidden = isStructure;
   $("shuffleBtn").hidden = isStructure;
+  $("shareBtn").hidden = isStructure;
   $("speedLabel").hidden = isStructure;
   $("playBtn").hidden = isStructure;
   $("stepBtn").hidden = isStructure;
@@ -472,6 +514,29 @@ $("applyArrayBtn").addEventListener("click", () => {
   clearCustomError();
   build();
 });
+/* Copy a link that replays this exact visualization: same algorithm
+   (and race B), same array. Falls back to a temporary textarea when the
+   clipboard API is unavailable (e.g. non-secure contexts). */
+$("shareBtn").addEventListener("click", async () => {
+  const btn = $("shareBtn");
+  const url = window.location.origin + window.location.pathname
+    + encodeShareState($("algoSelect").value, $("algoSelectB").value, raceMode, currentArray);
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(url);
+    copied = true;
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = url;
+    document.body.appendChild(ta);
+    ta.select();
+    try { copied = document.execCommand("copy"); } catch (err) { copied = false; }
+    document.body.removeChild(ta);
+  }
+  const label = btn.textContent;
+  btn.textContent = copied ? "✓ Link copied" : "Copy failed — copy the URL manually";
+  setTimeout(() => { btn.textContent = label; }, 2000);
+});
 $("targetInput").addEventListener("change", (e) => {
   const n = parseInt(e.target.value, 10);
   targetOverride = Number.isInteger(n) && n >= 0 && n <= MAX_CUSTOM_VALUE ? n : null;
@@ -537,5 +602,21 @@ document.addEventListener("keydown", (e) => {
     if (!$("shuffleBtn").hidden) shuffle();
   }
 });
+
+/* A shared link restores its algorithm, array and race setup before the
+   first build, so the link replays exactly what was shared. */
+const shared = decodeShareState(window.location.hash);
+if (shared) {
+  $("algoSelect").value = shared.algo;
+  if (shared.race) {
+    raceMode = true;
+    $("raceToggle").checked = true;
+    $("algoSelectB").value = shared.algoB;
+  }
+  if (shared.values) {
+    customArray = shared.values;
+    $("customArrayInput").value = shared.values.join(", ");
+  }
+}
 
 build();

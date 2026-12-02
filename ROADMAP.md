@@ -45,3 +45,4 @@ Tick items off as they land.
 - [x] Mobile layout pass
 - [x] Keyboard shortcuts (Space = play/pause, → = step, ← = restart, S = shuffle)
 - [x] Complexity comparison table page
+- [x] Shareable links — "Copy link" captures the current algorithm (+ race B) and the exact array on screen in the URL, so a link replays the same visualization; bad links load the default view — polish, added after the roadmap was complete

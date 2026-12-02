@@ -30,6 +30,7 @@ Algorithms click when you can *see* them. AlgoViz turns the classic DSA syllabus
 - 🎬 **Frame-accurate playback** — play, pause and single-step through every comparison and swap, with keyboard shortcuts: Space to play / pause, → to step, ← to restart, S to shuffle
 - 🎚️ **Controls** — array size and animation speed sliders, instant reshuffle
 - ⌨️ **Custom array input** — type your own numbers (comma or space separated) and visualize any array you like, with validation and clear error messages
+- 🔗 **Shareable links** — "Copy link" captures the current algorithm (and race B) and the exact array on screen in the URL, so a link replays the same visualization; a bad link just loads the default view
 - 📊 **Live stats** — step counter (Step X / Y), comparisons, swaps/writes and complexity for each run
 - 📈 **Best / average / worst case notes** — the selected algorithm's complexity in each case, plus a one-line note on when it shines
 - 📋 **Complexity comparison page** — every algorithm in the app side by side in sortable tables (sorting, searching & data structures, graphs & recursion), with a filter to find one and a click on any name to open it in the visualizer
