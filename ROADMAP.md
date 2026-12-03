@@ -46,3 +46,4 @@ Tick items off as they land.
 - [x] Keyboard shortcuts (Space = play/pause, → = step, ← = restart, S = shuffle)
 - [x] Complexity comparison table page
 - [x] Shareable links — "Copy link" captures the current algorithm (+ race B) and the exact array on screen in the URL, so a link replays the same visualization; bad links load the default view — polish, added after the roadmap was complete
+- [x] Array presets — Sorted / Reversed / Nearly sorted buttons next to Shuffle, so best / worst / almost-sorted behaviour is one click away; a preset is a custom array, so it is captured by share links — polish, added after the roadmap was complete

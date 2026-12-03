@@ -28,7 +28,7 @@ Algorithms click when you can *see* them. AlgoViz turns the classic DSA syllabus
 ## Features
 
 - 🎬 **Frame-accurate playback** — play, pause and single-step through every comparison and swap, with keyboard shortcuts: Space to play / pause, → to step, ← to restart, S to shuffle
-- 🎚️ **Controls** — array size and animation speed sliders, instant reshuffle
+- 🎚️ **Controls** — array size and animation speed sliders, instant reshuffle, plus Sorted / Reversed / Nearly sorted array presets
 - ⌨️ **Custom array input** — type your own numbers (comma or space separated) and visualize any array you like, with validation and clear error messages
 - 🔗 **Shareable links** — "Copy link" captures the current algorithm (and race B) and the exact array on screen in the URL, so a link replays the same visualization; a bad link just loads the default view
 - 📊 **Live stats** — step counter (Step X / Y), comparisons, swaps/writes and complexity for each run

@@ -255,6 +255,7 @@ function build() {
   $("customLabel").hidden = isStructure;
   $("applyArrayBtn").hidden = isStructure;
   $("shuffleBtn").hidden = isStructure;
+  $("presetGroup").hidden = isStructure;
   $("shareBtn").hidden = isStructure;
   $("speedLabel").hidden = isStructure;
   $("playBtn").hidden = isStructure;
@@ -504,6 +505,36 @@ function shuffle() {
   clearCustomError();
   build();
 }
+/* Array presets — one click loads a sorted, reversed or nearly sorted
+   array at the current size, so best / worst / almost-sorted behaviour
+   is visible without typing numbers. A preset is a custom array: it
+   survives rebuilds and is captured by share links, until shuffle or
+   the size slider goes back to random arrays. */
+function applyPreset(kind) {
+  const size = parseInt($("sizeRange").value, 10);
+  const sorted = randomArray(size).sort((a, b) => a - b);
+  if (kind === "sorted") {
+    customArray = sorted;
+  } else if (kind === "reversed") {
+    customArray = sorted.slice().reverse();
+  } else {
+    // Nearly sorted: a sorted array with ~10% of adjacent pairs swapped.
+    customArray = sorted.slice();
+    const swaps = Math.max(1, Math.floor(size / 10));
+    for (let i = 0; i < swaps; i++) {
+      const j = Math.floor(Math.random() * (size - 1));
+      const tmp = customArray[j];
+      customArray[j] = customArray[j + 1];
+      customArray[j + 1] = tmp;
+    }
+  }
+  $("customArrayInput").value = customArray.join(", ");
+  clearCustomError();
+  build();
+}
+$("presetSortedBtn").addEventListener("click", () => applyPreset("sorted"));
+$("presetReversedBtn").addEventListener("click", () => applyPreset("reversed"));
+$("presetNearlyBtn").addEventListener("click", () => applyPreset("nearly"));
 $("applyArrayBtn").addEventListener("click", () => {
   const { values, error } = parseCustomArray($("customArrayInput").value);
   if (error) {
