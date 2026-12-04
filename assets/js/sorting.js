@@ -281,4 +281,49 @@ for end = n-1 … 1
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort };
+function shellSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0;
+  frames.push(baseFrame(a, {}));
+  // Halving gap sequence: insertion-sort each gap-spaced subsequence,
+  // so far-apart elements move into place early and the final gap-1
+  // pass (plain insertion sort) runs on a nearly sorted array.
+  for (let gap = Math.floor(a.length / 2); gap > 0; gap = Math.floor(gap / 2)) {
+    frames.push(baseFrame(a, { line: 2, comparisons, swaps }));
+    for (let i = gap; i < a.length; i++) {
+      const temp = a[i];
+      let j = i;
+      while (j >= gap) {
+        comparisons++;
+        frames.push(baseFrame(a, { compare: [j - gap, j], line: 5, comparisons, swaps }));
+        if (a[j - gap] <= temp) break;
+        a[j] = a[j - gap];
+        swaps++;
+        frames.push(baseFrame(a, { swap: [j - gap, j], line: 6, comparisons, swaps }));
+        j -= gap;
+      }
+      if (j !== i) {
+        a[j] = temp;
+        frames.push(baseFrame(a, { swap: [j], line: 7, comparisons, swaps }));
+      }
+    }
+  }
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 9, comparisons, swaps }));
+  return { frames, complexity: "O(n log n) – O(n²)", cases: {
+    best: "O(n log n) — already sorted, one comparison per element per gap",
+    average: "O(n^1.5) — the gap sequence decides the exact bound",
+    worst: "O(n²) — the halving gap sequence",
+    note: "Insertion sort with a shrinking gap: far-apart elements move into place early, so the final gap-1 pass is nearly sorted; not stable.",
+  }, pseudocode:
+`gap = n / 2
+while gap > 0
+  for i = gap … n-1
+    temp = a[i]; j = i
+    while j ≥ gap and a[j-gap] > temp   ← compare
+      a[j] = a[j-gap]; j -= gap         ← shift
+    a[j] = temp                        ← insert
+  gap = gap / 2
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort };
