@@ -326,4 +326,48 @@ while gap > 0
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort };
+function countingSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0; // no comparisons: it counts values, never compares them
+  frames.push(baseFrame(a, {}));
+  // Counting sort only works on non-negative integers, which is what
+  // the app generates (random 5..99, custom 0..999); k is the value range.
+  const max = a.length ? Math.max.apply(null, a) : 0;
+  const count = new Array(max + 1).fill(0);
+  // 1. Count how often each value occurs.
+  for (let i = 0; i < a.length; i++) {
+    count[a[i]]++;
+    frames.push(baseFrame(a, { compare: [i], line: 1, comparisons, swaps }));
+  }
+  // 2. Prefix sums: count[v] becomes the end position of value v.
+  for (let v = 1; v <= max; v++) count[v] += count[v - 1];
+  frames.push(baseFrame(a, { line: 2, comparisons, swaps }));
+  // 3. Stable placement: walk the input right to left, so equal values
+  //    keep their original order, and drop each one into its slot.
+  const out = new Array(a.length);
+  for (let i = a.length - 1; i >= 0; i--) out[--count[a[i]]] = a[i];
+  frames.push(baseFrame(a, { line: 3, comparisons, swaps }));
+  // 4. Copy the sorted output back, one bar at a time; each position
+  //    written is final.
+  const done = [];
+  for (let k = 0; k < a.length; k++) {
+    a[k] = out[k];
+    swaps++;
+    done.push(k);
+    frames.push(baseFrame(a, { swap: [k], done: done.slice(), line: 4, comparisons, swaps }));
+  }
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 5, comparisons, swaps }));
+  return { frames, complexity: "O(n + k)", cases: {
+    best: "O(n + k) — k is the value range, so it is linear when the range is small",
+    average: "O(n + k)",
+    worst: "O(n + k) — a huge value range (k >> n) makes the count array dominate",
+    note: "Not a comparison sort: it counts how often each value occurs, so it needs non-negative integers and O(n + k) extra space; stable, and linear when the value range is small.",
+  }, pseudocode:
+`count[value]++ for each element  ← counting pass
+prefix sums over count            ← end position of each value
+place each element, right to left ← stable: equal values keep order
+copy the sorted output back       ← one bar at a time, each final
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort };

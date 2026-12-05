@@ -39,6 +39,7 @@
           <option value="quick">Quick Sort</option>
           <option value="heap">Heap Sort</option>
           <option value="shell">Shell Sort</option>
+          <option value="counting">Counting Sort</option>
         </optgroup>
         <optgroup label="Searching">
           <option value="linear">Linear Search</option>
@@ -74,6 +75,7 @@
           <option value="quick" selected>Quick Sort</option>
           <option value="heap">Heap Sort</option>
           <option value="shell">Shell Sort</option>
+          <option value="counting">Counting Sort</option>
         </optgroup>
       </select>
     </label>
@@ -465,6 +467,7 @@
       <tr><td><button class="complexity-jump" data-algo="quick">Quick Sort</button></td><td data-rank="4">O(n log n)</td><td data-rank="4">O(n log n)</td><td data-rank="5">O(n²)</td><td data-rank="2">O(log n)</td><td>Fastest in practice; the median-of-three pivot keeps the worst case rare.</td></tr>
       <tr><td><button class="complexity-jump" data-algo="heap">Heap Sort</button></td><td data-rank="4">O(n log n)</td><td data-rank="4">O(n log n)</td><td data-rank="4">O(n log n)</td><td data-rank="1">O(1)</td><td>In-place like quick sort, but it never degrades to O(n²).</td></tr>
       <tr><td><button class="complexity-jump" data-algo="shell">Shell Sort</button></td><td data-rank="4">O(n log n)</td><td data-rank="4">O(n^1.5)</td><td data-rank="5">O(n²)</td><td data-rank="1">O(1)</td><td>Insertion sort with a shrinking gap — nearly sorted input finishes fast.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="counting">Counting Sort</button></td><td data-rank="3">O(n + k)</td><td data-rank="3">O(n + k)</td><td data-rank="3">O(n + k)</td><td data-rank="3">O(n + k)</td><td>Counts values instead of comparing them — linear when the value range is small, stable.</td></tr>
     </tbody>
   </table>
   </div>
