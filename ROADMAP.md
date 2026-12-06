@@ -49,3 +49,4 @@ Tick items off as they land.
 - [x] Array presets — Sorted / Reversed / Nearly sorted buttons next to Shuffle, so best / worst / almost-sorted behaviour is one click away; a preset is a custom array, so it is captured by share links — polish, added after the roadmap was complete
 - [x] Shell Sort visualizer (halving gap sequence, insertion sort per gap, synced pseudocode + complexity row) — polish, added after the roadmap was complete
 - [x] Counting Sort visualizer (non-comparison sort: count frequencies, prefix sums, stable placement, write-back; O(n + k), synced pseudocode + complexity row) — polish, added after the roadmap was complete
+- [x] Radix Sort visualizer (LSD base-10, one stable counting-sort pass per digit, synced pseudocode + complexity row) — polish, added after the roadmap was complete

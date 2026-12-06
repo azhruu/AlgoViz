@@ -60,7 +60,7 @@ Algorithms click when you can *see* them. AlgoViz turns the classic DSA syllabus
 
 | Area | Algorithms |
 |---|---|
-| Sorting | Bubble · Selection · Insertion · Merge · Quick · Heap · Shell · Counting |
+| Sorting | Bubble · Selection · Insertion · Merge · Quick · Heap · Shell · Counting · Radix |
 | Searching | Linear · Binary |
 | Data structures | Stack (push / pop / peek) · Queue (enqueue / dequeue / peek) · Linked List (insert head / tail / index, delete, search, reverse) · Doubly Linked List (traverse forward / backward, insert head / tail / index, delete, search, reverse) · Binary Search Tree (insert / search on a node canvas, inorder / preorder / postorder traversals) · AVL Tree (self-balancing insert, balance-factor badges, LL / RR / LR / RL rotation animations) · Hash Table (insert / search / delete, h(key) = key mod 8, chaining collisions, load factor + collision count) · Heap (min/max insert & extract, tree + array views, mode switch re-heapifies) |
 | Graphs | BFS (level-by-level walk on an 8-node graph, live queue + visit order, any start node) · DFS (deep-first walk on the same graph, live stack + visit order, any start node) · Dijkstra (cheapest path on a 12×7 weighted grid, live frontier + settle order, drag-to-paint walls with mouse or touch, new-grid button) · A* (guided search on the same grid, frontier ordered by f = g + h, drag-to-paint walls with mouse or touch, new-grid button) |

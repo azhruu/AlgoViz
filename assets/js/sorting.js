@@ -370,4 +370,51 @@ copy the sorted output back       ← one bar at a time, each final
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort };
+function radixSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0; // no comparisons: it sorts digits, never compares values
+  frames.push(baseFrame(a, {}));
+  // Radix sort only works on non-negative integers, which is what
+  // the app generates (random 5..99, custom 0..999). One stable
+  // counting-sort pass per decimal digit, least significant first.
+  const max = a.length ? Math.max.apply(null, a) : 0;
+  const passes = max > 0 ? String(max).length : 0;
+  for (let exp = 1, pass = 0; pass < passes; exp *= 10, pass++) {
+    frames.push(baseFrame(a, { line: 1, comparisons, swaps }));
+    // 1. Count how often each digit (0..9) occurs at this place.
+    const count = new Array(10).fill(0);
+    for (let i = 0; i < a.length; i++) {
+      count[Math.floor(a[i] / exp) % 10]++;
+      frames.push(baseFrame(a, { compare: [i], line: 2, comparisons, swaps }));
+    }
+    // 2. Prefix sums: count[d] becomes the end position of digit d.
+    for (let d = 1; d < 10; d++) count[d] += count[d - 1];
+    frames.push(baseFrame(a, { line: 3, comparisons, swaps }));
+    // 3. Stable placement: walk the input right to left, so equal
+    //    digits keep their original order, and drop each one into its slot.
+    const out = new Array(a.length);
+    for (let i = a.length - 1; i >= 0; i--) out[--count[Math.floor(a[i] / exp) % 10]] = a[i];
+    frames.push(baseFrame(a, { line: 4, comparisons, swaps }));
+    // 4. Copy the digit-sorted output back, one bar at a time.
+    for (let k = 0; k < a.length; k++) {
+      a[k] = out[k];
+      swaps++;
+      frames.push(baseFrame(a, { swap: [k], line: 5, comparisons, swaps }));
+    }
+  }
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 6, comparisons, swaps }));
+  return { frames, complexity: "O(d·(n + k))", cases: {
+    best: "O(d·(n + k)) — d is the digit count, k = 10 here, so it is linear in the number of digits",
+    average: "O(d·(n + k))",
+    worst: "O(d·(n + k)) — long numbers (many digits) add a pass per digit",
+    note: "Not a comparison sort: it sorts digit by digit with a stable counting sort per digit, so it needs non-negative integers and O(n + k) extra space; stable, and linear when numbers have few digits.",
+  }, pseudocode:
+`for exp = 1, 10, 100 … while max / exp > 0   ← one digit place per pass
+  count digit (a[i] / exp) % 10 for each element  ← counting pass
+  prefix sums over count                          ← end position of each digit
+  place each element, right to left               ← stable: equal digits keep order
+  copy the digit-sorted output back               ← one bar at a time
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort };
