@@ -417,4 +417,64 @@ function radixSort(input) {
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort };
+function bucketSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0; // swaps counts write-back writes
+  frames.push(baseFrame(a, {}));
+  // Split the value range into k equal-width buckets (k ~ sqrt(n), so a
+  // typical bucket stays small), sort each bucket on its own, then read
+  // the buckets back in order. Works best when values spread evenly.
+  const max = a.length ? Math.max.apply(null, a) : 0;
+  const k = Math.max(1, Math.floor(Math.sqrt(a.length)));
+  const width = Math.floor(max / k) + 1;
+  const buckets = Array.from({ length: k }, () => []);
+  frames.push(baseFrame(a, { line: 0, comparisons, swaps }));
+  // 1. Distribute: each value lands in the bucket for its value range.
+  for (let i = 0; i < a.length; i++) {
+    buckets[Math.min(k - 1, Math.floor(a[i] / width))].push(a[i]);
+    frames.push(baseFrame(a, { compare: [i], line: 1, comparisons, swaps }));
+  }
+  // 2. Sort each bucket with insertion sort (stable, and buckets are
+  //    small, so its O(m^2) cost per bucket stays cheap).
+  for (const bucket of buckets) {
+    for (let i = 1; i < bucket.length; i++) {
+      const key = bucket[i];
+      let j = i - 1;
+      while (j >= 0) {
+        comparisons++;
+        if (bucket[j] <= key) break;
+        bucket[j + 1] = bucket[j];
+        j--;
+      }
+      bucket[j + 1] = key;
+    }
+    if (bucket.length > 1) frames.push(baseFrame(a, { line: 2, comparisons, swaps }));
+  }
+  // 3. Copy the buckets back in order, one bar at a time; every
+  //    position written is final.
+  const done = [];
+  let pos = 0;
+  for (const bucket of buckets) {
+    for (const value of bucket) {
+      a[pos] = value;
+      swaps++;
+      done.push(pos);
+      frames.push(baseFrame(a, { swap: [pos], done: done.slice(), line: 3, comparisons, swaps }));
+      pos++;
+    }
+  }
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 4, comparisons, swaps }));
+  return { frames, complexity: "O(n + k) avg", cases: {
+    best: "O(n + k) — values spread evenly, so each bucket holds about one element",
+    average: "O(n + k) — k buckets, each sorted on its own",
+    worst: "O(n\u00b2) — every value lands in one bucket and insertion sort does all the work",
+    note: "Distribution sort: it needs values spread over a known range and O(n + k) extra space; stable here because the bucket sort is insertion sort, and linear when the input is roughly uniform.",
+  }, pseudocode:
+`buckets = k empty lists            \u2190 k \u2248 \u221an, equal-width value ranges
+for each x: buckets[x / width].push(x)  \u2190 distribute by value range
+sort each bucket (insertion sort)  \u2190 small buckets, so this stays cheap
+copy the buckets back in order     \u2190 one bar at a time, each final
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort };

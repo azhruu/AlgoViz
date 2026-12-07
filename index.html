@@ -41,6 +41,7 @@
           <option value="shell">Shell Sort</option>
           <option value="counting">Counting Sort</option>
           <option value="radix">Radix Sort</option>
+          <option value="bucket">Bucket Sort</option>
         </optgroup>
         <optgroup label="Searching">
           <option value="linear">Linear Search</option>
@@ -78,6 +79,7 @@
           <option value="shell">Shell Sort</option>
           <option value="counting">Counting Sort</option>
           <option value="radix">Radix Sort</option>
+          <option value="bucket">Bucket Sort</option>
         </optgroup>
       </select>
     </label>
@@ -471,6 +473,7 @@
       <tr><td><button class="complexity-jump" data-algo="shell">Shell Sort</button></td><td data-rank="4">O(n log n)</td><td data-rank="4">O(n^1.5)</td><td data-rank="5">O(n²)</td><td data-rank="1">O(1)</td><td>Insertion sort with a shrinking gap — nearly sorted input finishes fast.</td></tr>
       <tr><td><button class="complexity-jump" data-algo="counting">Counting Sort</button></td><td data-rank="3">O(n + k)</td><td data-rank="3">O(n + k)</td><td data-rank="3">O(n + k)</td><td data-rank="3">O(n + k)</td><td>Counts values instead of comparing them — linear when the value range is small, stable.</td></tr>
       <tr><td><button class="complexity-jump" data-algo="radix">Radix Sort</button></td><td data-rank="3">O(d·(n + k))</td><td data-rank="3">O(d·(n + k))</td><td data-rank="3">O(d·(n + k))</td><td data-rank="3">O(n + k)</td><td>Sorts digit by digit with a stable counting pass — linear when numbers have few digits, stable.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="bucket">Bucket Sort</button></td><td data-rank="3">O(n + k)</td><td data-rank="3">O(n + k)</td><td data-rank="5">O(n²)</td><td data-rank="3">O(n + k)</td><td>Distributes values into range buckets and sorts each one — linear when values spread evenly, stable.</td></tr>
     </tbody>
   </table>
   </div>

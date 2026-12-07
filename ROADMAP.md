@@ -50,3 +50,4 @@ Tick items off as they land.
 - [x] Shell Sort visualizer (halving gap sequence, insertion sort per gap, synced pseudocode + complexity row) — polish, added after the roadmap was complete
 - [x] Counting Sort visualizer (non-comparison sort: count frequencies, prefix sums, stable placement, write-back; O(n + k), synced pseudocode + complexity row) — polish, added after the roadmap was complete
 - [x] Radix Sort visualizer (LSD base-10, one stable counting-sort pass per digit, synced pseudocode + complexity row) — polish, added after the roadmap was complete
+- [x] Bucket Sort visualizer (equal-width value-range buckets, insertion sort per bucket, synced pseudocode + complexity row) — polish, added after the roadmap was complete

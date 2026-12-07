@@ -5,7 +5,7 @@ const $ = (id) => document.getElementById(id);
 const ALGO_NAMES = {
   bubble: "Bubble Sort", selection: "Selection Sort", insertion: "Insertion Sort",
   merge: "Merge Sort", quick: "Quick Sort", heap: "Heap Sort", shell: "Shell Sort",
-  counting: "Counting Sort", radix: "Radix Sort",
+  counting: "Counting Sort", radix: "Radix Sort", bucket: "Bucket Sort",
   linear: "Linear Search", binary: "Binary Search",
   stack: "Stack", queue: "Queue", linkedlist: "Linked List",
   doublylinkedlist: "Doubly Linked List", bst: "Binary Search Tree",
@@ -68,7 +68,7 @@ const MAX_CUSTOM_VALUE = 999;
 
 /* Parse a comma/space-separated list of whole numbers.
    Returns { values } on success, or { error } with a plain message. */
-const SORTING_KEYS = ["bubble", "selection", "insertion", "merge", "quick", "heap", "shell", "counting", "radix"];
+const SORTING_KEYS = ["bubble", "selection", "insertion", "merge", "quick", "heap", "shell", "counting", "radix", "bucket"];
 
 /* Share links: encode the current algorithm (+ race B) and the array on
    screen into the URL hash, so a link replays the same visualization.
