@@ -477,4 +477,55 @@ copy the buckets back in order     \u2190 one bar at a time, each final
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort };
+function cocktailSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0;
+  const done = [];
+  frames.push(baseFrame(a, {}));
+  // Bubble sort in both directions: a forward pass locks the largest
+  // remaining value at the right end, a backward pass locks the
+  // smallest at the left, so small values ("turtles") no longer crawl
+  // one step per pass. A pass with no swap ends early.
+  let start = 0, end = a.length - 1;
+  while (start < end) {
+    let swapped = false;
+    for (let i = start; i < end; i++) {
+      comparisons++;
+      frames.push(baseFrame(a, { compare: [i, i + 1], done: done.slice(), line: 1, comparisons, swaps }));
+      if (a[i] > a[i + 1]) {
+        [a[i], a[i + 1]] = [a[i + 1], a[i]];
+        swaps++; swapped = true;
+        frames.push(baseFrame(a, { swap: [i, i + 1], done: done.slice(), line: 2, comparisons, swaps }));
+      }
+    }
+    done.push(end--);
+    if (!swapped) break;
+    swapped = false;
+    for (let i = end; i > start; i--) {
+      comparisons++;
+      frames.push(baseFrame(a, { compare: [i - 1, i], done: done.slice(), line: 3, comparisons, swaps }));
+      if (a[i - 1] > a[i]) {
+        [a[i - 1], a[i]] = [a[i], a[i - 1]];
+        swaps++; swapped = true;
+        frames.push(baseFrame(a, { swap: [i - 1, i], done: done.slice(), line: 4, comparisons, swaps }));
+      }
+    }
+    done.push(start++);
+    if (!swapped) break;
+  }
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 5, comparisons, swaps }));
+  return { frames, complexity: "O(n\u00b2)", cases: {
+    best: "O(n) \u2014 one forward pass, no swaps (early exit)",
+    average: "O(n\u00b2)",
+    worst: "O(n\u00b2) \u2014 reverse-sorted input",
+    note: "Bidirectional bubble sort: alternating passes lock both ends each round, so small values near the right move home fast; stable and adaptive, but still quadratic.",
+  }, pseudocode:
+`while start < end
+  forward pass: bubble the largest value to end   \u2190 compare + swap
+  end--  (largest remaining value locked in place)
+  backward pass: bubble the smallest value to start
+  start++  (smallest remaining value locked in place)
+  no swap in a whole pass \u2192 stop early (already sorted)` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort };
