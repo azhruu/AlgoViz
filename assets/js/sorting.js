@@ -528,4 +528,40 @@ function cocktailSort(input) {
   no swap in a whole pass \u2192 stop early (already sorted)` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort };
+function gnomeSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0;
+  frames.push(baseFrame(a, {}));
+  // One index walks the array like a garden gnome sorting flower pots:
+  // step forward while the pair behind is in order; on an inversion,
+  // swap and step back to re-check. No nested loops, just backtracking.
+  let i = 0;
+  while (i < a.length) {
+    if (i === 0) { i++; continue; }
+    comparisons++;
+    frames.push(baseFrame(a, { compare: [i - 1, i], line: 1, comparisons, swaps }));
+    if (a[i - 1] <= a[i]) {
+      i++;
+      frames.push(baseFrame(a, { compare: [i - 1], line: 2, comparisons, swaps }));
+    } else {
+      [a[i - 1], a[i]] = [a[i], a[i - 1]];
+      swaps++;
+      frames.push(baseFrame(a, { swap: [i - 1, i], line: 3, comparisons, swaps }));
+      i--;
+    }
+  }
+  frames.push(baseFrame(a, { done: a.map((_, j) => j), line: 4, comparisons, swaps }));
+  return { frames, complexity: "O(n\u00b2)", cases: {
+    best: "O(n) \u2014 already sorted, one forward walk with no swaps",
+    average: "O(n\u00b2)",
+    worst: "O(n\u00b2) \u2014 reverse-sorted input backtracks after every swap",
+    note: "Insertion sort with a single index: it steps forward while pairs are in order and swaps + steps back on an inversion; stable, adaptive and O(1) space, but still quadratic.",
+  }, pseudocode:
+`i = 0
+while i < n: compare a[i - 1] and a[i]   \u2190 the pair behind the gnome
+  in order  \u2192 i++ (step forward)
+  inverted  \u2192 swap them, i-- (step back and re-check)
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort };
