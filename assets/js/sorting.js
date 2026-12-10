@@ -564,4 +564,41 @@ while i < n: compare a[i - 1] and a[i]   \u2190 the pair behind the gnome
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort };
+function oddEvenSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0;
+  frames.push(baseFrame(a, {}));
+  // Brick sort: alternate odd and even phases. Each phase compares
+  // disjoint neighbouring pairs, so every pair in a phase could be
+  // compared (and swapped) in parallel -- the idea behind parallel
+  // sorting networks. Stop when a full odd+even round swaps nothing.
+  let sorted = false;
+  while (!sorted) {
+    sorted = true;
+    for (let phase = 0; phase < 2; phase++) {
+      for (let i = phase; i + 1 < a.length; i += 2) {
+        comparisons++;
+        frames.push(baseFrame(a, { compare: [i, i + 1], line: phase + 1, comparisons, swaps }));
+        if (a[i] > a[i + 1]) {
+          [a[i], a[i + 1]] = [a[i + 1], a[i]];
+          swaps++; sorted = false;
+          frames.push(baseFrame(a, { swap: [i, i + 1], line: 3, comparisons, swaps }));
+        }
+      }
+    }
+  }
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 4, comparisons, swaps }));
+  return { frames, complexity: "O(n\u00b2)", cases: {
+    best: "O(n) \u2014 one odd + even round, no swaps (early exit)",
+    average: "O(n\u00b2)",
+    worst: "O(n\u00b2) \u2014 reverse-sorted input needs about n rounds",
+    note: "Alternating odd/even phases compare disjoint pairs, so each phase is parallel-friendly (the basis of sorting networks); stable and adaptive, but still quadratic sequentially.",
+  }, pseudocode:
+`repeat until a full round swaps nothing
+  odd phase:  compare pairs (1,2), (3,4), \u2026  \u2190 disjoint pairs
+  even phase: compare pairs (0,1), (2,3), \u2026  \u2190 disjoint pairs
+  swap any inverted pair
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort };

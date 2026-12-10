@@ -53,3 +53,4 @@ Tick items off as they land.
 - [x] Bucket Sort visualizer (equal-width value-range buckets, insertion sort per bucket, synced pseudocode + complexity row) — polish, added after the roadmap was complete
 - [x] Cocktail Shaker Sort visualizer (bidirectional bubble sort: forward pass locks the largest, backward pass locks the smallest, early exit, synced pseudocode + complexity row) — polish, added after the roadmap was complete
 - [x] Gnome Sort visualizer (single-index walk: step forward in order, swap + step back on an inversion, synced pseudocode + complexity row) — polish, added after the roadmap was complete
+- [x] Odd-Even Sort visualizer (alternating odd/even phases over disjoint pairs, early exit, synced pseudocode + complexity row) — polish, added after the roadmap was complete
