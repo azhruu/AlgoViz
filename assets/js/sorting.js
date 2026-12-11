@@ -601,4 +601,42 @@ function oddEvenSort(input) {
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort };
+function combSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0;
+  frames.push(baseFrame(a, {}));
+  // Bubble sort with a wide comb: compare elements a whole gap apart
+  // first, so small values near the right ("turtles") jump home in a
+  // few swaps instead of crawling one step per pass. The gap shrinks
+  // by 1.3 each pass; once it reaches 1 this is plain bubble sort,
+  // and a clean gap-1 pass proves the array is sorted.
+  let gap = a.length, sorted = false;
+  while (gap > 1 || !sorted) {
+    gap = Math.max(1, Math.floor(gap / 1.3));
+    sorted = true;
+    frames.push(baseFrame(a, { line: 1, comparisons, swaps }));
+    for (let i = 0; i + gap < a.length; i++) {
+      comparisons++;
+      frames.push(baseFrame(a, { compare: [i, i + gap], line: 2, comparisons, swaps }));
+      if (a[i] > a[i + gap]) {
+        [a[i], a[i + gap]] = [a[i + gap], a[i]];
+        swaps++; sorted = false;
+        frames.push(baseFrame(a, { swap: [i, i + gap], line: 3, comparisons, swaps }));
+      }
+    }
+  }
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 4, comparisons, swaps }));
+  return { frames, complexity: "O(n\u00b2)", cases: {
+    best: "O(n log n) \u2014 the gap still shrinks through every pass, even when sorted",
+    average: "O(n\u00b2) \u2014 in practice far fewer comparisons than bubble sort",
+    worst: "O(n\u00b2) \u2014 still quadratic in the worst case",
+    note: "Bubble sort with a shrinking gap (divide by 1.3 each pass): wide comparisons move small values home fast, then a gap-1 bubble finish proves it sorted; not stable.",
+  }, pseudocode:
+`gap = n, sorted = false
+while gap > 1 or not sorted: gap = max(1, floor(gap / 1.3))  \u2190 shrink the comb
+  for i in 0..n-gap-1: compare a[i] and a[i + gap]  \u2190 the comb's teeth
+    inverted \u2192 swap them, sorted = false
+gap = 1 and a clean pass \u2192 array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort };
