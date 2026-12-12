@@ -55,3 +55,4 @@ Tick items off as they land.
 - [x] Gnome Sort visualizer (single-index walk: step forward in order, swap + step back on an inversion, synced pseudocode + complexity row) — polish, added after the roadmap was complete
 - [x] Odd-Even Sort visualizer (alternating odd/even phases over disjoint pairs, early exit, synced pseudocode + complexity row) — polish, added after the roadmap was complete
 - [x] Comb Sort visualizer (bubble sort with a gap shrinking by 1.3, wide comparisons first, gap-1 bubble finish, synced pseudocode + complexity row) — polish, added after the roadmap was complete
+- [x] Pancake Sort visualizer (prefix-flip sorting: largest remaining value flipped to the front, then flipped into place, synced pseudocode + complexity row) — polish, added after the roadmap was complete

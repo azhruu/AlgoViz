@@ -639,4 +639,47 @@ while gap > 1 or not sorted: gap = max(1, floor(gap / 1.3))  \u2190 shrink the c
 gap = 1 and a clean pass \u2192 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort };
+function pancakeSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0;
+  const done = [];
+  frames.push(baseFrame(a, {}));
+  // Only one move is allowed: flip a prefix of the array (reverse it),
+  // like sliding a spatula under a stack of pancakes. Each round finds
+  // the largest value still unsorted, flips it to the front, then flips
+  // the whole unsorted prefix so it lands in its final slot. The swaps
+  // counter counts flips -- each flip reverses a whole prefix at once.
+  const flip = (end, line) => {
+    for (let i = 0, j = end; i < j; i++, j--) [a[i], a[j]] = [a[j], a[i]];
+    swaps++;
+    frames.push(baseFrame(a, { swap: [0, end], done: done.slice(), line, comparisons, swaps }));
+  };
+  for (let size = a.length; size > 1; size--) {
+    let max = 0;
+    for (let j = 1; j < size; j++) {
+      comparisons++;
+      frames.push(baseFrame(a, { compare: [max, j], done: done.slice(), line: 1, comparisons, swaps }));
+      if (a[j] > a[max]) max = j;
+    }
+    if (max !== size - 1) {
+      if (max !== 0) flip(max, 2);
+      flip(size - 1, 3);
+    }
+    done.push(size - 1);
+  }
+  done.push(0);
+  frames.push(baseFrame(a, { done: done.slice(), line: 4, comparisons, swaps }));
+  return { frames, complexity: "O(n\u00b2)", cases: {
+    best: "O(n\u00b2) \u2014 even sorted input is scanned for each maximum (but needs no flips)",
+    average: "O(n\u00b2) \u2014 at most two flips per element placed",
+    worst: "O(n\u00b2)",
+    note: "Sorts using only prefix reversals (flips): bring the largest remaining value to the front, then flip it into place. At most 2n flips, O(1) space, not stable; the counter counts flips.",
+  }, pseudocode:
+`for size = n \u2026 2
+  find the largest value in a[0..size-1]   \u2190 scan
+  flip its prefix \u2192 largest value is now at the front
+  flip a[0..size-1] \u2192 largest value locked in place
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort };
