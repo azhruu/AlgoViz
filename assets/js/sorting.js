@@ -682,4 +682,55 @@ function pancakeSort(input) {
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort };
+function cycleSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0;
+  const done = [];
+  const markDone = (i) => { if (!done.includes(i)) done.push(i); };
+  frames.push(baseFrame(a, {}));
+  // Every element belongs to a cycle of positions. Count how many
+  // smaller values sit after the cycle start -- that rank is exactly
+  // where the held value belongs. Swap it home, pick up the displaced
+  // value, and repeat until the cycle closes. Each value is written
+  // at most once, the fewest writes of any sorting algorithm here;
+  // the swaps counter counts those placements.
+  for (let start = 0; start < a.length - 1; start++) {
+    let pos = start;
+    for (let i = start + 1; i < a.length; i++) {
+      comparisons++;
+      frames.push(baseFrame(a, { compare: [start, i], done: done.slice(), line: 1, comparisons, swaps }));
+      if (a[i] < a[start]) pos++;
+    }
+    if (pos === start) { markDone(start); continue; }
+    while (pos < a.length && a[pos] === a[start]) pos++;
+    while (pos !== start) {
+      [a[start], a[pos]] = [a[pos], a[start]];
+      swaps++;
+      markDone(pos);
+      frames.push(baseFrame(a, { swap: [start, pos], done: done.slice(), line: 3, comparisons, swaps }));
+      pos = start;
+      for (let i = start + 1; i < a.length; i++) {
+        comparisons++;
+        frames.push(baseFrame(a, { compare: [start, i], done: done.slice(), line: 1, comparisons, swaps }));
+        if (a[i] < a[start]) pos++;
+      }
+      while (pos < a.length && pos !== start && a[pos] === a[start]) pos++;
+    }
+    markDone(start);
+  }
+  if (a.length) markDone(a.length - 1);
+  frames.push(baseFrame(a, { done: done.slice(), line: 4, comparisons, swaps }));
+  return { frames, complexity: "O(n\u00b2)", cases: {
+    best: "O(n\u00b2) \u2014 ranks are still counted even when sorted (but nothing is written)",
+    average: "O(n\u00b2) \u2014 quadratic comparisons, at most n writes",
+    worst: "O(n\u00b2)",
+    note: "Follows cycles of positions: a value's rank among the rest is its final home, so each element is written at most once \u2014 the fewest writes possible. O(1) space, not stable; the counter counts placements.",
+  }, pseudocode:
+`for start = 0 \u2026 n-2: item = a[start]
+  pos = start + count of smaller values after start   \u2190 its rank
+  pos == start \u2192 item already home, move to the next cycle
+  swap item into a[pos]; the displaced value becomes the new item
+repeat until the cycle closes \u2192 array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort };
