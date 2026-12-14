@@ -57,3 +57,4 @@ Tick items off as they land.
 - [x] Comb Sort visualizer (bubble sort with a gap shrinking by 1.3, wide comparisons first, gap-1 bubble finish, synced pseudocode + complexity row) — polish, added after the roadmap was complete
 - [x] Pancake Sort visualizer (prefix-flip sorting: largest remaining value flipped to the front, then flipped into place, synced pseudocode + complexity row) — polish, added after the roadmap was complete
 - [x] Cycle Sort visualizer (rank-counting cycles, each element written at most once, synced pseudocode + complexity row) — polish, added after the roadmap was complete
+- [x] Strand Sort visualizer (increasing strands pulled from the tail and merged into the sorted prefix, synced pseudocode + complexity row) — polish, added after the roadmap was complete

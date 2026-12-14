@@ -733,4 +733,52 @@ function cycleSort(input) {
 repeat until the cycle closes \u2192 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort };
+function strandSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0;
+  frames.push(baseFrame(a, {}));
+  // Pull an increasing subsequence (a "strand") out of the unsorted
+  // tail, then merge it into the sorted prefix. The first strand is
+  // already the sorted prefix; every later strand merges in like the
+  // merge step of merge sort. Sorted input is a single strand, so it
+  // finishes in one scan; reversed input yields one-element strands.
+  // The swaps counter counts elements written back during merges.
+  let sortedLen = 0;
+  while (sortedLen < a.length) {
+    const strand = [a[sortedLen]];
+    const rest = [];
+    for (let i = sortedLen + 1; i < a.length; i++) {
+      comparisons++;
+      frames.push(baseFrame(a, { compare: [sortedLen + strand.length - 1, i], done: Array.from({length: sortedLen}, (_, k) => k), line: 1, comparisons, swaps }));
+      if (a[i] >= strand[strand.length - 1]) strand.push(a[i]);
+      else rest.push(a[i]);
+    }
+    const merged = [];
+    let i = 0, j = 0;
+    while (i < sortedLen && j < strand.length) {
+      comparisons++;
+      if (a[i] <= strand[j]) merged.push(a[i++]);
+      else merged.push(strand[j++]);
+    }
+    while (i < sortedLen) merged.push(a[i++]);
+    while (j < strand.length) merged.push(strand[j++]);
+    swaps += merged.length;
+    for (let k = 0; k < merged.length; k++) a[k] = merged[k];
+    for (let k = 0; k < rest.length; k++) a[merged.length + k] = rest[k];
+    sortedLen = merged.length;
+    frames.push(baseFrame(a, { done: Array.from({length: sortedLen}, (_, k) => k), line: 2, comparisons, swaps }));
+  }
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 3, comparisons, swaps }));
+  return { frames, complexity: "O(n\u00b2)", cases: {
+    best: "O(n) \u2014 sorted input is one strand, taken in a single scan",
+    average: "O(n\u00b2) \u2014 each strand merge rescans what is left",
+    worst: "O(n\u00b2) \u2014 reversed input gives one-element strands",
+    note: "Repeatedly pulls an increasing subsequence (a strand) from the unsorted tail and merges it into the sorted prefix. Stable, O(n) extra space in this version; the counter counts elements written during merges.",
+  }, pseudocode:
+`while unsorted tail remains:
+  strand = increasing subsequence pulled from the tail  \u2190 scan
+  merge strand into the sorted prefix, like merge sort
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort };
