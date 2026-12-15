@@ -781,4 +781,47 @@ function strandSort(input) {
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort };
+function stoogeSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0;
+  frames.push(baseFrame(a, {}));
+  // Compare the two ends of the range, then recursively sort the first
+  // two-thirds, the last two-thirds, and the first two-thirds again.
+  // The overlap is what makes it correct — and notoriously slow: three
+  // recursive calls on 2n/3 elements give O(n^log1.5(3)) = O(n^2.71),
+  // worse than bubble sort, with no early exit even on sorted input.
+  function sort(lo, hi) {
+    if (lo >= hi) return;
+    comparisons++;
+    frames.push(baseFrame(a, { compare: [lo, hi], line: 1, comparisons, swaps }));
+    if (a[lo] > a[hi]) {
+      [a[lo], a[hi]] = [a[hi], a[lo]];
+      swaps++;
+      frames.push(baseFrame(a, { swap: [lo, hi], line: 1, comparisons, swaps }));
+    }
+    if (hi - lo + 1 > 2) {
+      const t = Math.floor((hi - lo + 1) / 3);
+      sort(lo, hi - t);
+      sort(lo + t, hi);
+      sort(lo, hi - t);
+    }
+  }
+  sort(0, a.length - 1);
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 7, comparisons, swaps }));
+  return { frames, complexity: "O(n^2.71)", cases: {
+    best: "O(n^2.71) \u2014 the recursion runs in full even on sorted input",
+    average: "O(n^2.71) \u2014 three calls on two-thirds of the range each time",
+    worst: "O(n^2.71) \u2014 slower than bubble sort; a cautionary tale, not a tool",
+    note: "Swaps the ends into order, then sorts the first two-thirds, the last two-thirds, and the first two-thirds again. The overlapping thirds guarantee correctness at O(n^log1.5(3)) \u2248 O(n^2.71). O(log n) stack space, not stable.",
+  }, pseudocode:
+`stoogeSort(lo, hi):
+  if a[lo] > a[hi] swap them        \u2190 compare the two ends
+  if hi - lo + 1 > 2:
+    t = floor((hi - lo + 1) / 3)
+    stoogeSort(lo, hi - t)          \u2190 first two-thirds
+    stoogeSort(lo + t, hi)          \u2190 last two-thirds
+    stoogeSort(lo, hi - t)          \u2190 first two-thirds again
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort };

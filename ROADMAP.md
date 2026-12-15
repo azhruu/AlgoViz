@@ -58,3 +58,4 @@ Tick items off as they land.
 - [x] Pancake Sort visualizer (prefix-flip sorting: largest remaining value flipped to the front, then flipped into place, synced pseudocode + complexity row) — polish, added after the roadmap was complete
 - [x] Cycle Sort visualizer (rank-counting cycles, each element written at most once, synced pseudocode + complexity row) — polish, added after the roadmap was complete
 - [x] Strand Sort visualizer (increasing strands pulled from the tail and merged into the sorted prefix, synced pseudocode + complexity row) — polish, added after the roadmap was complete
+- [x] Stooge Sort visualizer (recursive overlapping two-thirds: compare the ends, sort first 2/3, last 2/3, first 2/3 again; O(n^2.71), synced pseudocode + complexity row) — polish, added after the roadmap was complete

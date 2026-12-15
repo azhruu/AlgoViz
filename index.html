@@ -49,6 +49,7 @@
           <option value="pancake">Pancake Sort</option>
           <option value="cycle">Cycle Sort</option>
           <option value="strand">Strand Sort</option>
+          <option value="stooge">Stooge Sort</option>
         </optgroup>
         <optgroup label="Searching">
           <option value="linear">Linear Search</option>
@@ -94,6 +95,7 @@
           <option value="pancake">Pancake Sort</option>
           <option value="cycle">Cycle Sort</option>
           <option value="strand">Strand Sort</option>
+          <option value="stooge">Stooge Sort</option>
         </optgroup>
       </select>
     </label>
@@ -495,6 +497,7 @@
       <tr><td><button class="complexity-jump" data-algo="pancake">Pancake Sort</button></td><td data-rank="5">O(n²)</td><td data-rank="5">O(n²)</td><td data-rank="5">O(n²)</td><td data-rank="1">O(1)</td><td>Sorts with prefix flips only — largest value to the front, then flipped into place; not stable.</td></tr>
       <tr><td><button class="complexity-jump" data-algo="cycle">Cycle Sort</button></td><td data-rank="5">O(n²)</td><td data-rank="5">O(n²)</td><td data-rank="5">O(n²)</td><td data-rank="1">O(1)</td><td>Each element written at most once — the fewest writes possible, paid for with quadratic rank counting; not stable.</td></tr>
       <tr><td><button class="complexity-jump" data-algo="strand">Strand Sort</button></td><td data-rank="3">O(n)</td><td data-rank="5">O(n²)</td><td data-rank="5">O(n²)</td><td data-rank="3">O(n)</td><td>Pulls increasing strands from the tail and merges each into the sorted prefix; stable.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="stooge">Stooge Sort</button></td><td data-rank="6">O(n^2.71)</td><td data-rank="6">O(n^2.71)</td><td data-rank="6">O(n^2.71)</td><td data-rank="2">O(log n)</td><td>Sorts overlapping two-thirds recursively — correct, but slower than bubble sort; not stable.</td></tr>
     </tbody>
   </table>
   </div>
