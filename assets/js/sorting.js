@@ -824,4 +824,95 @@ function stoogeSort(input) {
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort };
+function timSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0;
+  frames.push(baseFrame(a, {}));
+  // TimSort (the sort behind Python and Java): find natural runs that
+  // are already in order, extend short runs to a minimum length with
+  // insertion sort, then merge runs together. Sorted input is a single
+  // run, so it finishes in one scan. This version merges runs pairwise
+  // and omits galloping; the swaps counter counts writes.
+  const MIN_RUN = 8;
+  const runs = [];
+  let start = 0;
+  while (start < a.length) {
+    let end = start + 1;
+    if (end < a.length) {
+      comparisons++;
+      frames.push(baseFrame(a, { compare: [start, end], line: 1, comparisons, swaps }));
+      const descending = a[end] < a[start];
+      end++;
+      while (end < a.length) {
+        comparisons++;
+        frames.push(baseFrame(a, { compare: [end - 1, end], line: 1, comparisons, swaps }));
+        if (descending ? a[end] < a[end - 1] : a[end] >= a[end - 1]) end++;
+        else break;
+      }
+      if (descending) {
+        // Strictly descending, so reversing keeps the sort stable.
+        for (let i = start, j = end - 1; i < j; i++, j--) {
+          [a[i], a[j]] = [a[j], a[i]];
+          swaps++;
+        }
+        frames.push(baseFrame(a, { swap: [start, end - 1], line: 1, comparisons, swaps }));
+      }
+    }
+    const target = Math.min(a.length, start + MIN_RUN);
+    for (let i = end; i < target; i++) {
+      const value = a[i];
+      let j = i - 1;
+      while (j >= start) {
+        comparisons++;
+        frames.push(baseFrame(a, { compare: [j, i], line: 2, comparisons, swaps }));
+        if (a[j] <= value) break;
+        a[j + 1] = a[j];
+        swaps++;
+        j--;
+      }
+      a[j + 1] = value;
+      swaps++;
+      frames.push(baseFrame(a, { swap: [j + 1, i], line: 2, comparisons, swaps }));
+    }
+    end = Math.max(end, target);
+    runs.push([start, end]);
+    frames.push(baseFrame(a, { done: Array.from({ length: end - start }, (_, k) => start + k), line: 2, comparisons, swaps }));
+    start = end;
+  }
+  while (runs.length > 1) {
+    const mergedRuns = [];
+    for (let r = 0; r < runs.length; r += 2) {
+      if (r + 1 >= runs.length) { mergedRuns.push(runs[r]); continue; }
+      const [lo, mid] = runs[r];
+      const hi = runs[r + 1][1];
+      const left = a.slice(lo, mid), right = a.slice(mid, hi);
+      let i = 0, j = 0, k = lo;
+      while (i < left.length && j < right.length) {
+        comparisons++;
+        frames.push(baseFrame(a, { compare: [lo + i, mid + j], line: 3, comparisons, swaps }));
+        a[k++] = left[i] <= right[j] ? left[i++] : right[j++];
+        swaps++;
+      }
+      while (i < left.length) { a[k++] = left[i++]; swaps++; }
+      while (j < right.length) { a[k++] = right[j++]; swaps++; }
+      frames.push(baseFrame(a, { done: Array.from({ length: hi - lo }, (_, t) => lo + t), line: 3, comparisons, swaps }));
+      mergedRuns.push([lo, hi]);
+    }
+    runs.length = 0;
+    runs.push(...mergedRuns);
+  }
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 4, comparisons, swaps }));
+  return { frames, complexity: "O(n log n)", cases: {
+    best: "O(n) \u2014 sorted input is one natural run, taken in a single scan",
+    average: "O(n log n) \u2014 runs are extended, then merged pairwise",
+    worst: "O(n log n) \u2014 even random input merges in log n passes",
+    note: "Finds runs already in order (reversing strictly descending ones), extends short runs to 8 with insertion sort, then merges runs stably. The adaptive sort behind Python and Java; this version merges pairwise and omits galloping. O(n) space, stable; the counter counts writes.",
+  }, pseudocode:
+`while input remains:
+  run = next natural run (reverse it if strictly descending)
+  extend short runs to length 8 with insertion sort
+merge neighbouring runs, pairwise, until one run remains
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort };
