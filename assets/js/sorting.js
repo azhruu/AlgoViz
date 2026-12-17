@@ -915,4 +915,47 @@ merge neighbouring runs, pairwise, until one run remains
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort };
+function pigeonholeSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0; // no comparisons: values go straight to their hole
+  frames.push(baseFrame(a, {}));
+  if (a.length) {
+    // One hole per value in [min, max]; offsetting by min means the
+    // hole count is the value range, not the largest value. Unlike
+    // counting sort, the holes hold the elements themselves.
+    const min = Math.min.apply(null, a), max = Math.max.apply(null, a);
+    const holes = Array.from({ length: max - min + 1 }, () => []);
+    frames.push(baseFrame(a, { line: 1, comparisons, swaps }));
+    for (let i = 0; i < a.length; i++) {
+      holes[a[i] - min].push(a[i]);
+      frames.push(baseFrame(a, { compare: [i], line: 2, comparisons, swaps }));
+    }
+    // Read the holes back in order; every position written is final.
+    const done = [];
+    let k = 0;
+    for (const hole of holes) {
+      for (const value of hole) {
+        a[k] = value;
+        swaps++;
+        done.push(k);
+        frames.push(baseFrame(a, { swap: [k], done: done.slice(), line: 4, comparisons, swaps }));
+        k++;
+      }
+    }
+  }
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 5, comparisons, swaps }));
+  return { frames, complexity: "O(n + range)", cases: {
+    best: "O(n + range) \u2014 linear when the value range is close to n",
+    average: "O(n + range)",
+    worst: "O(n + range) \u2014 a huge range makes mostly-empty holes dominate",
+    note: "One hole per value between min and max, elements dropped in, then read back in order. Needs integer values and O(n + range) space; stable, since equal values share a hole in input order. The counter counts writes.",
+  }, pseudocode:
+`find min and max; range = max - min + 1
+holes = range empty lists, one per value
+for each x: holes[x - min].push(x)   \u2190 drop into its hole
+i = 0
+for each hole in order, for x in hole: a[i++] = x  \u2190 read back, each final
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort };
