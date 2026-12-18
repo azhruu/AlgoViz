@@ -958,4 +958,55 @@ for each hole in order, for x in hole: a[i++] = x  \u2190 read back, each final
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort };
+function bitonicSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0;
+  frames.push(baseFrame(a, {}));
+  // Batcher's bitonic sort: build bitonic sequences (one rising run
+  // followed by one falling run), then merge each one. The merge
+  // compares elements a power-of-two distance apart, so the same
+  // compare-exchange network runs whatever the values are -- which
+  // is why it maps so well onto parallel hardware. The generalised
+  // form below handles any length, not just powers of two: the
+  // first half is sorted against the target direction, and a merge
+  // steps by the largest power of two smaller than its length.
+  function merge(lo, n, ascending) {
+    if (n <= 1) return;
+    let step = 1;
+    while (step * 2 < n) step *= 2;
+    for (let i = lo; i < lo + n - step; i++) {
+      comparisons++;
+      frames.push(baseFrame(a, { compare: [i, i + step], line: 3, comparisons, swaps }));
+      if ((a[i] > a[i + step]) === ascending) {
+        [a[i], a[i + step]] = [a[i + step], a[i]];
+        swaps++;
+        frames.push(baseFrame(a, { swap: [i, i + step], line: 3, comparisons, swaps }));
+      }
+    }
+    merge(lo, step, ascending);
+    merge(lo + step, n - step, ascending);
+  }
+  function sort(lo, n, ascending) {
+    if (n <= 1) return;
+    const half = Math.floor(n / 2);
+    sort(lo, half, !ascending);
+    sort(lo + half, n - half, ascending);
+    frames.push(baseFrame(a, { compare: [lo, lo + n - 1], line: 2, comparisons, swaps }));
+    merge(lo, n, ascending);
+  }
+  sort(0, a.length, true);
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 4, comparisons, swaps }));
+  return { frames, complexity: "O(n log\u00b2 n)", cases: {
+    best: "O(n log\u00b2 n) \u2014 the network is fixed, sorted input changes nothing",
+    average: "O(n log\u00b2 n)",
+    worst: "O(n log\u00b2 n) \u2014 no input can make it do more work",
+    note: "Builds bitonic sequences (rising then falling), then merges each with compare-exchanges a power-of-two distance apart. The comparisons never depend on the values, so it runs beautifully in parallel; in serial it does more comparisons than merge sort. O(log n) stack, not stable.",
+  }, pseudocode:
+`bitonicSort(lo, n, dir):
+  sort first half against dir, second half with dir  \u2190 bitonic sequence
+  bitonicMerge(lo, n, dir): compare-exchange pairs a
+    power-of-two step apart, then merge both parts
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort };

@@ -52,6 +52,7 @@
           <option value="stooge">Stooge Sort</option>
           <option value="tim">Tim Sort</option>
           <option value="pigeonhole">Pigeonhole Sort</option>
+          <option value="bitonic">Bitonic Sort</option>
         </optgroup>
         <optgroup label="Searching">
           <option value="linear">Linear Search</option>
@@ -100,6 +101,7 @@
           <option value="stooge">Stooge Sort</option>
           <option value="tim">Tim Sort</option>
           <option value="pigeonhole">Pigeonhole Sort</option>
+          <option value="bitonic">Bitonic Sort</option>
         </optgroup>
       </select>
     </label>
@@ -504,6 +506,7 @@
       <tr><td><button class="complexity-jump" data-algo="stooge">Stooge Sort</button></td><td data-rank="6">O(n^2.71)</td><td data-rank="6">O(n^2.71)</td><td data-rank="6">O(n^2.71)</td><td data-rank="2">O(log n)</td><td>Sorts overlapping two-thirds recursively — correct, but slower than bubble sort; not stable.</td></tr>
       <tr><td><button class="complexity-jump" data-algo="tim">Tim Sort</button></td><td data-rank="3">O(n)</td><td data-rank="4">O(n log n)</td><td data-rank="4">O(n log n)</td><td data-rank="3">O(n)</td><td>Finds natural runs, extends short ones by insertion, merges them stably — the adaptive sort behind Python and Java.</td></tr>
       <tr><td><button class="complexity-jump" data-algo="pigeonhole">Pigeonhole Sort</button></td><td data-rank="3">O(n + range)</td><td data-rank="3">O(n + range)</td><td data-rank="3">O(n + range)</td><td data-rank="3">O(n + range)</td><td>One hole per value in [min, max], read back in order — linear when the range is small, stable.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="bitonic">Bitonic Sort</button></td><td data-rank="4">O(n log² n)</td><td data-rank="4">O(n log² n)</td><td data-rank="4">O(n log² n)</td><td data-rank="2">O(log n)</td><td>Fixed compare-exchange network over bitonic sequences — parallel-friendly, never adapts; not stable.</td></tr>
     </tbody>
   </table>
   </div>
