@@ -62,3 +62,4 @@ Tick items off as they land.
 - [x] Tim Sort visualizer (natural runs, descending runs reversed, short runs extended to 8 by insertion sort, pairwise stable merges, synced pseudocode + complexity row) — polish, added after the roadmap was complete
 - [x] Pigeonhole Sort visualizer (one hole per value in [min, max], elements dropped in and read back in order, O(n + range), synced pseudocode + complexity row) — polish, added after the roadmap was complete
 - [x] Bitonic Sort visualizer (Batcher network: bitonic sequences merged by power-of-two compare-exchanges, any array length, O(n log² n), synced pseudocode + complexity row) — polish, added after the roadmap was complete
+- [x] Tree Sort visualizer (insert into a binary search tree, inorder traversal written back, duplicates go right, O(n log n) average / O(n²) on sorted input, synced pseudocode + complexity row) — polish, added after the roadmap was complete

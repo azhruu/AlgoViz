@@ -1009,4 +1009,61 @@ function bitonicSort(input) {
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort };
+function treeSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0;
+  frames.push(baseFrame(a, {}));
+  // Tree sort inserts every value into a binary search tree, then an
+  // inorder traversal (left, node, right) visits the values in
+  // ascending order, so writing them back sorts the array. Equal
+  // values go right, which keeps their original order. The catch is
+  // balance: already-sorted input builds a degenerate, list-shaped
+  // tree and insertion degrades to O(n^2) -- a balanced tree (AVL,
+  // red-black) is what guarantees O(n log n).
+  let root = null;
+  for (let i = 0; i < a.length; i++) {
+    const node = { value: a[i], src: i, left: null, right: null };
+    if (!root) { root = node; frames.push(baseFrame(a, { compare: [i], line: 0, comparisons, swaps })); continue; }
+    let cur = root;
+    for (;;) {
+      comparisons++;
+      frames.push(baseFrame(a, { compare: [i, cur.src], line: 1, comparisons, swaps }));
+      if (node.value < cur.value) {
+        if (!cur.left) { cur.left = node; break; }
+        cur = cur.left;
+      } else {
+        if (!cur.right) { cur.right = node; break; }
+        cur = cur.right;
+      }
+    }
+  }
+  const sorted = [];
+  (function inorder(node) {
+    if (!node) return;
+    inorder(node.left);
+    sorted.push(node.value);
+    inorder(node.right);
+  })(root);
+  frames.push(baseFrame(a, { line: 2, comparisons, swaps }));
+  const done = [];
+  for (let k = 0; k < sorted.length; k++) {
+    a[k] = sorted[k];
+    swaps++;
+    done.push(k);
+    frames.push(baseFrame(a, { swap: [k], done: done.slice(), line: 3, comparisons, swaps }));
+  }
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 4, comparisons, swaps }));
+  return { frames, complexity: "O(n log n)", cases: {
+    best: "O(n log n) \u2014 a balanced tree from shuffled input",
+    average: "O(n log n)",
+    worst: "O(n\u00b2) \u2014 sorted or reverse-sorted input makes a degenerate tree",
+    note: "Inserts every value into a binary search tree, then writes an inorder traversal back over the array. Simple, and equal values keep their order, but it needs O(n) extra space and only stays O(n log n) if the tree stays balanced.",
+  }, pseudocode:
+`insert each value into a binary search tree
+  smaller goes left, larger-or-equal goes right  \u2190 compare
+inorder traversal: left, node, right  \u2190 ascending order
+  write each visited value back  \u2190 next final position
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort };
