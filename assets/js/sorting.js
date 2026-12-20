@@ -1066,4 +1066,84 @@ inorder traversal: left, node, right  \u2190 ascending order
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort };
+function flashSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0; // swaps counts permutation writes + insertion shifts
+  frames.push(baseFrame(a, {}));
+  // Flash sort is a distribution sort: it estimates where each value
+  // belongs from its rank in [min, max]. Values are split into
+  // m ~ 0.43n equal-width classes; counting class sizes and taking
+  // prefix sums gives every class an end position in the array, then
+  // a cycle-leader permutation drops each value into its own class
+  // region in place. After that every element is already close to
+  // home, so a final insertion sort -- fast on nearly sorted input --
+  // finishes the job. It shines on roughly uniform data and degrades
+  // when almost everything lands in one class.
+  const n = a.length;
+  if (n > 1) {
+    let min = a[0], max = a[0];
+    for (const x of a) { if (x < min) min = x; if (x > max) max = x; }
+    if (min < max) {
+      const m = Math.max(2, Math.floor(0.43 * n));
+      const klass = x => Math.floor((m - 1) * (x - min) / (max - min));
+      const end = new Array(m).fill(0);
+      for (let i = 0; i < n; i++) {
+        end[klass(a[i])]++;
+        frames.push(baseFrame(a, { compare: [i], line: 0, comparisons, swaps }));
+      }
+      for (let k = 1; k < m; k++) end[k] += end[k - 1];
+      frames.push(baseFrame(a, { line: 1, comparisons, swaps }));
+      // Cycle-leader permutation: follow each displaced value to the
+      // end of its own class until the cycle closes back at j. The
+      // value in hand briefly lives outside the array, so a frame can
+      // show a duplicate bar while its predecessor is being carried.
+      let moved = 0, j = 0, k = m - 1;
+      while (moved < n - 1) {
+        while (j > end[k] - 1) { j++; k = klass(a[j]); }
+        let held = a[j];
+        while (j !== end[k]) {
+          k = klass(held);
+          const target = end[k] - 1;
+          const displaced = a[target];
+          a[target] = held;
+          held = displaced;
+          end[k]--;
+          moved++;
+          swaps++;
+          frames.push(baseFrame(a, { swap: [target], line: 2, comparisons, swaps }));
+        }
+      }
+      // Insertion sort finish: each class region is small and nearly
+      // in place, so almost every element shifts only a few slots.
+      for (let i = 1; i < n; i++) {
+        const key = a[i];
+        let t = i - 1;
+        while (t >= 0) {
+          comparisons++;
+          frames.push(baseFrame(a, { compare: [t, t + 1], line: 3, comparisons, swaps }));
+          if (a[t] <= key) break;
+          a[t + 1] = a[t];
+          swaps++;
+          frames.push(baseFrame(a, { swap: [t, t + 1], line: 4, comparisons, swaps }));
+          t--;
+        }
+        a[t + 1] = key;
+      }
+    }
+  }
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 5, comparisons, swaps }));
+  return { frames, complexity: "O(n) avg", cases: {
+    best: "O(n) \u2014 values spread evenly over the classes",
+    average: "O(n) \u2014 roughly uniform input lands near home in one pass",
+    worst: "O(n\u00b2) \u2014 skewed input piles into one class and insertion sort does the work",
+    note: "Distribution sort: classifies values by rank in [min, max] into ~0.43n classes, permutes each into its class region in place, then finishes with insertion sort. Needs O(n) class counts; not stable.",
+  }, pseudocode:
+`m = 0.43n classes over [min, max]; count each value's class  \u2190 classify
+prefix sums \u2192 each class's end position in the array
+cycle-leader permutation: drop each value at its class end  \u2190 move
+insertion sort finish \u2014 every element is already near home  \u2190 compare
+  shift larger values right, insert the key  \u2190 shift
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort };
