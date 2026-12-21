@@ -1146,4 +1146,106 @@ insertion sort finish \u2014 every element is already near home  \u2190 compare
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort };
+function introSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0;
+  frames.push(baseFrame(a, {}));
+  // Introsort is quicksort with a safety net, and it is what C++'s
+  // std::sort does: partition around a median-of-three pivot while
+  // recursion stays shallow, switch a run to heapsort if the depth
+  // passes 2*floor(log2 n) (the partitions are going bad, so the
+  // O(n^2) worst case is cut off), and finish runs of 16 or fewer
+  // with insertion sort, which beats partitioning at that size.
+  // The result keeps quicksort's speed with a guaranteed
+  // O(n log n) worst case, in place; not stable.
+  const SMALL = 16;
+  function swap(i, j, line) {
+    if (i === j) return;
+    [a[i], a[j]] = [a[j], a[i]];
+    swaps++;
+    frames.push(baseFrame(a, { swap: [i, j], line, comparisons, swaps }));
+  }
+  function insertion(lo, hi) {
+    for (let i = lo + 1; i <= hi; i++) {
+      let j = i;
+      while (j > lo) {
+        comparisons++;
+        frames.push(baseFrame(a, { compare: [j - 1, j], line: 1, comparisons, swaps }));
+        if (a[j - 1] <= a[j]) break;
+        swap(j - 1, j, 1);
+        j--;
+      }
+    }
+  }
+  function heap(lo, hi) {
+    const n = hi - lo + 1;
+    const siftDown = (root, size) => {
+      for (;;) {
+        let largest = root;
+        const left = 2 * root + 1, right = left + 1;
+        if (left < size) {
+          comparisons++;
+          frames.push(baseFrame(a, { compare: [lo + largest, lo + left], line: 2, comparisons, swaps }));
+          if (a[lo + left] > a[lo + largest]) largest = left;
+        }
+        if (right < size) {
+          comparisons++;
+          frames.push(baseFrame(a, { compare: [lo + largest, lo + right], line: 2, comparisons, swaps }));
+          if (a[lo + right] > a[lo + largest]) largest = right;
+        }
+        if (largest === root) break;
+        swap(lo + root, lo + largest, 2);
+        root = largest;
+      }
+    };
+    for (let i = Math.floor(n / 2) - 1; i >= 0; i--) siftDown(i, n);
+    for (let end = n - 1; end > 0; end--) {
+      swap(lo, lo + end, 2);
+      siftDown(0, end);
+    }
+  }
+  function sort(lo, hi, depthLimit) {
+    while (hi - lo + 1 > SMALL) {
+      if (depthLimit === 0) { heap(lo, hi); return; }
+      depthLimit--;
+      // Median of three: order lo/mid/hi, then pivot on the median.
+      const mid = lo + Math.floor((hi - lo) / 2);
+      comparisons += 3;
+      frames.push(baseFrame(a, { compare: [lo, mid], pivot: hi, line: 3, comparisons, swaps }));
+      if (a[mid] < a[lo]) swap(lo, mid, 3);
+      if (a[hi] < a[lo]) swap(lo, hi, 3);
+      if (a[hi] < a[mid]) swap(mid, hi, 3);
+      swap(mid, hi, 3); // median now at hi, the Lomuto pivot slot
+      let i = lo;
+      for (let j = lo; j < hi; j++) {
+        comparisons++;
+        frames.push(baseFrame(a, { compare: [j, hi], pivot: hi, line: 3, comparisons, swaps }));
+        if (a[j] <= a[hi]) { swap(i, j, 3); i++; }
+      }
+      swap(i, hi, 3);
+      // Recurse into the smaller side, loop on the larger, so the
+      // call stack stays O(log n) even before the depth limit bites.
+      if (i - lo < hi - i) { sort(lo, i - 1, depthLimit); lo = i + 1; }
+      else { sort(i + 1, hi, depthLimit); hi = i - 1; }
+      frames.push(baseFrame(a, { compare: [lo, hi], line: 4, comparisons, swaps }));
+    }
+    insertion(lo, hi);
+  }
+  if (a.length > 1) sort(0, a.length - 1, 2 * Math.floor(Math.log2(a.length)));
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 6, comparisons, swaps }));
+  return { frames, complexity: "O(n log n)", cases: {
+    best: "O(n log n) \u2014 balanced median-of-three partitions",
+    average: "O(n log n) \u2014 quicksort speed on ordinary input",
+    worst: "O(n log n) \u2014 the depth limit hands bad runs to heapsort",
+    note: "Quicksort with a safety net (what C++ std::sort does): median-of-three partitions, heapsort if recursion passes 2\u00b7floor(log2 n), insertion sort for runs of 16 or fewer. In place apart from O(log n) stack; not stable.",
+  }, pseudocode:
+`introsort(lo, hi, depthLimit = 2\u00b7floor(log2 n)):
+  run of 16 or fewer \u2192 insertion sort it  \u2190 compare / swap
+  depthLimit = 0 \u2192 heapsort the run  \u2190 fallback, worst case capped
+  else partition around the median-of-three pivot  \u2190 compare
+    recurse into the smaller side, loop on the larger
+  (depthLimit drops by one per partition level)
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort, intro: introSort };
