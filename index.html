@@ -56,6 +56,7 @@
           <option value="tree">Tree Sort</option>
           <option value="flash">Flash Sort</option>
           <option value="intro">Intro Sort</option>
+          <option value="library">Library Sort</option>
         </optgroup>
         <optgroup label="Searching">
           <option value="linear">Linear Search</option>
@@ -108,6 +109,7 @@
           <option value="tree">Tree Sort</option>
           <option value="flash">Flash Sort</option>
           <option value="intro">Intro Sort</option>
+          <option value="library">Library Sort</option>
         </optgroup>
       </select>
     </label>
@@ -516,6 +518,7 @@
       <tr><td><button class="complexity-jump" data-algo="tree">Tree Sort</button></td><td data-rank="4">O(n log n)</td><td data-rank="4">O(n log n)</td><td data-rank="5">O(n²)</td><td data-rank="3">O(n)</td><td>Inserts into a binary search tree, writes the inorder traversal back — sorted input makes a degenerate tree.</td></tr>
       <tr><td><button class="complexity-jump" data-algo="flash">Flash Sort</button></td><td data-rank="3">O(n)</td><td data-rank="3">O(n)</td><td data-rank="5">O(n²)</td><td data-rank="3">O(n)</td><td>Classifies values by rank into ~0.43n classes, permutes each into its class region, finishes with insertion sort — linear on uniform data; not stable.</td></tr>
       <tr><td><button class="complexity-jump" data-algo="intro">Intro Sort</button></td><td data-rank="4">O(n log n)</td><td data-rank="4">O(n log n)</td><td data-rank="4">O(n log n)</td><td data-rank="2">O(log n)</td><td>Quicksort with a depth limit — bad runs fall back to heapsort, small runs to insertion sort; not stable.</td></tr>
+      <tr><td><button class="complexity-jump" data-algo="library">Library Sort</button></td><td data-rank="4">O(n log n)</td><td data-rank="4">O(n log n)</td><td data-rank="5">O(n²)</td><td data-rank="3">O(n)</td><td>Insertion sort on a shelf with gaps — binary search finds the spot, neighbours shift into a gap, periodic rebalancing spreads everything out; stable.</td></tr>
     </tbody>
   </table>
   </div>

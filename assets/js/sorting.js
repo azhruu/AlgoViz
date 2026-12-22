@@ -1211,7 +1211,7 @@ function introSort(input) {
       // Median of three: order lo/mid/hi, then pivot on the median.
       const mid = lo + Math.floor((hi - lo) / 2);
       comparisons += 3;
-      frames.push(baseFrame(a, { compare: [lo, mid], pivot: hi, line: 3, comparisons, swaps }));
+      frames.push(baseFrame(a, { compare: [lo, mid], pivot: [hi], line: 3, comparisons, swaps }));
       if (a[mid] < a[lo]) swap(lo, mid, 3);
       if (a[hi] < a[lo]) swap(lo, hi, 3);
       if (a[hi] < a[mid]) swap(mid, hi, 3);
@@ -1219,7 +1219,7 @@ function introSort(input) {
       let i = lo;
       for (let j = lo; j < hi; j++) {
         comparisons++;
-        frames.push(baseFrame(a, { compare: [j, hi], pivot: hi, line: 3, comparisons, swaps }));
+        frames.push(baseFrame(a, { compare: [j, hi], pivot: [hi], line: 3, comparisons, swaps }));
         if (a[j] <= a[hi]) { swap(i, j, 3); i++; }
       }
       swap(i, hi, 3);
@@ -1248,4 +1248,121 @@ function introSort(input) {
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort, intro: introSort };
+function librarySort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0; // swaps counts shelf writes: inserts, shifts, rebalance moves
+  frames.push(baseFrame(a, {}));
+  // Library sort is insertion sort on a shelf with gaps, the way a
+  // librarian leaves space between books so new arrivals slot in
+  // without moving the whole row. The shelf here has 2n slots for n
+  // values (gaps are drawn as empty, zero-height bars). Each value
+  // binary-searches the occupied slots for its place; if the slot
+  // it wants is taken, neighbours shift toward the nearest gap
+  // instead of everything shuffling one step. After 1, 2, 4, 8, ...
+  // insertions the shelf is rebalanced -- everything spread evenly
+  // again -- so gaps stay where future insertions need them. On
+  // random input the shifts stay short and it runs in expected
+  // O(n log n); insertions that all cluster in one spot degrade it
+  // to O(n^2). Equal values insert after existing ones, so it is
+  // stable; the shelf costs O(n) extra space.
+  const n = a.length;
+  if (n > 1) {
+    const S = 2 * n;
+    const shelf = new Array(S).fill(null);
+    const slots = []; // occupied shelf indices, ascending, values nondecreasing
+    const view = () => shelf.map(v => v === null ? 0 : v);
+    function rebalance() {
+      const m = slots.length;
+      const values = slots.map(s => shelf[s]);
+      const next = values.map((_, k) => Math.floor((k + 0.5) * S / m));
+      shelf.fill(null);
+      next.forEach((s, k) => { shelf[s] = values[k]; if (s !== slots[k]) swaps++; });
+      slots.splice(0, slots.length, ...next);
+      frames.push(baseFrame(view(), { swap: next.slice(), line: 4, comparisons, swaps }));
+    }
+    function insert(x) {
+      // Upper-bound binary search: x lands after any equal values.
+      let lo = 0, hi = slots.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        comparisons++;
+        frames.push(baseFrame(view(), { compare: [slots[mid]], line: 1, comparisons, swaps }));
+        if (shelf[slots[mid]] <= x) lo = mid + 1; else hi = mid;
+      }
+      const r = lo;
+      const leftBound = r > 0 ? slots[r - 1] : -1;
+      const rightBound = r < slots.length ? slots[r] : S;
+      let target;
+      if (rightBound - leftBound > 1) {
+        // A gap sits between the neighbours: take its middle so
+        // room is left on both sides.
+        target = Math.floor((leftBound + rightBound) / 2);
+      } else {
+        // Neighbours are adjacent (or the shelf edge is reached):
+        // shift the block toward whichever gap is nearer.
+        let leftFree = -1;
+        for (let s = leftBound - 1; s >= 0; s--) if (shelf[s] === null) { leftFree = s; break; }
+        let rightFree = -1;
+        for (let s = rightBound + 1; s < S; s++) if (shelf[s] === null) { rightFree = s; break; }
+        const leftShifts = leftFree < 0 ? Infinity
+          : slots.filter(s => s > leftFree && s <= leftBound).length;
+        const rightShifts = rightFree < 0 ? Infinity
+          : slots.filter(s => s >= rightBound && s < rightFree).length;
+        if (leftShifts <= rightShifts) {
+          for (let k = 0; k < slots.length; k++) {
+            if (slots[k] > leftFree && slots[k] <= leftBound) {
+              shelf[slots[k] - 1] = shelf[slots[k]];
+              shelf[slots[k]] = null;
+              slots[k]--;
+              swaps++;
+              frames.push(baseFrame(view(), { swap: [slots[k], slots[k] + 1], line: 2, comparisons, swaps }));
+            }
+          }
+          target = leftBound;
+        } else {
+          for (let k = slots.length - 1; k >= 0; k--) {
+            if (slots[k] >= rightBound && slots[k] < rightFree) {
+              shelf[slots[k] + 1] = shelf[slots[k]];
+              shelf[slots[k]] = null;
+              slots[k]++;
+              swaps++;
+              frames.push(baseFrame(view(), { swap: [slots[k] - 1, slots[k]], line: 2, comparisons, swaps }));
+            }
+          }
+          target = rightBound;
+        }
+      }
+      shelf[target] = x;
+      swaps++;
+      slots.splice(r, 0, target);
+      frames.push(baseFrame(view(), { swap: [target], line: 3, comparisons, swaps }));
+    }
+    let nextRebalance = 1;
+    for (let i = 0; i < n; i++) {
+      insert(a[i]);
+      if (slots.length === nextRebalance && i < n - 1) {
+        rebalance();
+        nextRebalance *= 2;
+      }
+    }
+    const sorted = slots.map(s => shelf[s]);
+    frames.push(baseFrame(view(), { done: slots.slice(), line: 5, comparisons, swaps }));
+    for (let k = 0; k < n; k++) a[k] = sorted[k];
+  }
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 6, comparisons, swaps }));
+  return { frames, complexity: "O(n log n) avg", cases: {
+    best: "O(n log n) \u2014 binary search per insert, even when a gap is waiting",
+    average: "O(n log n) expected \u2014 random insertions land near a gap, shifts stay short",
+    worst: "O(n\u00b2) \u2014 insertions cluster in one spot and shifting dominates",
+    note: "Insertion sort on a shelf with gaps (2n slots here): binary-search the spot, shift neighbours into the nearest gap if it is taken, and rebalance after 1, 2, 4, 8\u2026 insertions. O(n) extra space; stable.",
+  }, pseudocode:
+`shelf = 2n slots, gaps left between the books
+binary-search the occupied slots for x's place  \u2190 compare
+spot taken \u2192 shift neighbours toward the nearest gap  \u2190 shift
+drop x into the free slot  \u2190 insert
+after 1, 2, 4, 8\u2026 inserts: rebalance, spread evenly  \u2190 rebalance
+read the shelf left to right  \u2190 already in order
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort, intro: introSort, library: librarySort };
