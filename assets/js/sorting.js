@@ -1365,4 +1365,80 @@ read the shelf left to right  \u2190 already in order
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort, intro: introSort, library: librarySort };
+function americanFlagSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0; // no comparisons: it reads digits, never compares values
+  frames.push(baseFrame(a, {}));
+  // American flag sort is radix sort turned around: most significant
+  // digit first, and in place. Each digit 0-9 owns a contiguous
+  // bucket of the current range (sized by counting how many values
+  // carry that digit), values are swapped directly into their own
+  // bucket -- no output array, unlike LSD radix -- and each bucket
+  // is then sorted recursively on the next digit down. The price of
+  // doing it in place is stability: swaps scramble equal values.
+  // Like counting/radix it needs non-negative integers, which is
+  // what the app generates (random 5..99, custom 0..999).
+  const done = [];
+  const digit = (v, exp) => Math.floor(v / exp) % 10;
+  function sort(lo, hi, exp) {
+    if (hi - lo <= 1 || exp === 0) {
+      for (let i = lo; i < hi; i++) if (!done.includes(i)) done.push(i);
+      return;
+    }
+    const count = new Array(10).fill(0);
+    for (let i = lo; i < hi; i++) {
+      count[digit(a[i], exp)]++;
+      frames.push(baseFrame(a, { compare: [i], done: done.slice(), line: 1, comparisons, swaps }));
+    }
+    // Bucket boundaries: digit d owns [start[d], end[d]).
+    const start = [], end = [], next = [];
+    let pos = lo;
+    for (let d = 0; d < 10; d++) {
+      start[d] = pos; next[d] = pos; pos += count[d]; end[d] = pos;
+    }
+    frames.push(baseFrame(a, { done: done.slice(), line: 2, comparisons, swaps }));
+    // In-place permutation: walk each bucket; a value sitting in the
+    // wrong bucket is swapped into the next free slot of its own
+    // bucket, and whatever lands here is checked again. A value
+    // whose digit is an earlier bucket cannot appear -- that bucket
+    // is already full of its own digit -- so next[dv] is always a
+    // free slot inside bucket dv.
+    for (let d = 0; d < 10; d++) {
+      while (next[d] < end[d]) {
+        const dv = digit(a[next[d]], exp);
+        if (dv === d) { next[d]++; continue; }
+        const target = next[dv]++;
+        [a[next[d]], a[target]] = [a[target], a[next[d]]];
+        swaps++;
+        frames.push(baseFrame(a, { swap: [next[d], target], done: done.slice(), line: 3, comparisons, swaps }));
+      }
+    }
+    for (let d = 0; d < 10; d++) {
+      if (end[d] - start[d] > 1 && exp > 1) {
+        frames.push(baseFrame(a, { compare: [start[d], end[d] - 1], done: done.slice(), line: 4, comparisons, swaps }));
+      }
+      sort(start[d], end[d], Math.floor(exp / 10));
+    }
+  }
+  if (a.length > 1) {
+    const max = Math.max.apply(null, a);
+    let exp = 1;
+    while (exp * 10 <= max) exp *= 10;
+    sort(0, a.length, exp);
+  }
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 5, comparisons, swaps }));
+  return { frames, complexity: "O(d\u00b7n)", cases: {
+    best: "O(d\u00b7n) \u2014 d is the digit count; every digit level touches each value once",
+    average: "O(d\u00b7n)",
+    worst: "O(d\u00b7n) \u2014 long numbers (many digits) add a level per digit",
+    note: "Radix sort most-significant-digit first and in place: each digit 0-9 owns a bucket of the range, values swap straight into their own bucket, then each bucket recurses on the next digit. Needs non-negative integers; O(d) stack plus the 10 counters, but not stable.",
+  }, pseudocode:
+`americanFlag(lo, hi, exp = highest digit place):
+  count how many values have each digit 0-9 at exp  \u2190 counting pass
+  digit d owns the next count[d] slots \u2014 its bucket
+  swap each value into its own digit's bucket, in place  \u2190 swap
+  recurse into each bucket with exp / 10
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort, intro: introSort, library: librarySort, americanflag: americanFlagSort };
