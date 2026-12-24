@@ -1441,4 +1441,54 @@ function americanFlagSort(input) {
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort, intro: introSort, library: librarySort, americanflag: americanFlagSort };
+function beadSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0; // no comparisons; swaps counts beads dropped
+  frames.push(baseFrame(a, {}));
+  // Bead sort (gravity sort) turns each value into a row of that
+  // many beads on a frame, one bead per column, then lets gravity
+  // pull every column's beads down to the bottom rows. A column
+  // holding c beads ends with beads in exactly the bottom c rows,
+  // and columns further right hold no more beads than the ones
+  // before them, so reading the rows back gives the values in
+  // ascending order -- no value is ever compared with another.
+  // The simulation keeps only the bead count per column (O(max)
+  // space, where a physical frame needs an n by max grid) and
+  // rebuilds the rows column by column, so the work is O(S) in
+  // the sum S of the values, at most n * max. Like counting sort
+  // it needs non-negative integers, which is what the app
+  // generates (random 5..99, custom 0..999); zero is an empty row.
+  const n = a.length;
+  if (n > 1) {
+    const max = Math.max.apply(null, a);
+    const columnBeads = new Array(max).fill(0);
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < a[i]; j++) columnBeads[j]++;
+      frames.push(baseFrame(a, { compare: [i], line: 1, comparisons, swaps }));
+    }
+    const dropped = new Array(n).fill(0);
+    for (let j = 0; j < max; j++) {
+      const c = columnBeads[j];
+      const rows = [];
+      for (let i = n - c; i < n; i++) { dropped[i]++; rows.push(i); }
+      swaps += c;
+      frames.push(baseFrame(dropped, { swap: rows, line: 2, comparisons, swaps }));
+    }
+    frames.push(baseFrame(dropped, { done: dropped.map((_, i) => i), line: 3, comparisons, swaps }));
+    for (let i = 0; i < n; i++) a[i] = dropped[i];
+  }
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 4, comparisons, swaps }));
+  return { frames, complexity: "O(S), S = sum of values", cases: {
+    best: "O(S) \u2014 S is the sum of the values; every bead is counted and dropped once",
+    average: "O(S)",
+    worst: "O(S), at most O(n\u00b7max) \u2014 large values mean tall bead columns",
+    note: "Gravity does the sorting: each value is a row of beads, each column's beads fall to the bottom rows, and the rows read back in order. Needs non-negative integers; O(max) column counts here (a physical frame is an n\u00d7max grid), and equal values are indistinguishable beads.",
+  }, pseudocode:
+`beads: value v is a row of v beads, one per column
+count the beads standing in each column  \u2190 counting pass
+let gravity drop each column's beads to the bottom rows  \u2190 drop
+read the rows back: bead counts are now in order
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort, intro: introSort, library: librarySort, americanflag: americanFlagSort, bead: beadSort };
