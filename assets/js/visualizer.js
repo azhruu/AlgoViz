@@ -16,6 +16,7 @@ class Player {
     this.timer = null;
     this.onLine = () => {};
     this.onFinish = () => {};         // called once when the last frame renders
+    this.onStateChange = () => {};    // called whenever playing flips (play / pause / finish / reload)
     this.endStatus = null;            // overrides "Sorted ✓" (e.g. search results)
   }
 
@@ -74,6 +75,7 @@ class Player {
     if (this.pos >= this.frames.length - 1) this.pos = -1;
     this.playing = true;
     this.stats.status.textContent = "Running…";
+    this.onStateChange();
     const tick = () => {
       if (!this.playing) return;
       if (this.step()) this.timer = setTimeout(tick, this.delay());
@@ -87,6 +89,7 @@ class Player {
     if (this.timer) clearTimeout(this.timer);
     if (this.pos >= 0 && this.pos < this.frames.length - 1)
       this.stats.status.textContent = "Paused";
+    this.onStateChange();
   }
 
   restart() {

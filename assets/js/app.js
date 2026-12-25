@@ -588,16 +588,27 @@ $("raceToggle").addEventListener("change", (e) => {
   document.body.classList.toggle("racing", raceMode);
   build();
 });
+/* The play button always mirrors the players' real state: it flips back
+   to "▶ Play" when playback finishes on its own, when a rebuild (shuffle,
+   algorithm or size change) reloads the frames, and when Step pauses a
+   running animation — not only when the button itself is clicked. In race
+   mode it stays on Pause until both players have stopped. */
+function syncPlayButton() {
+  const playing = player.playing || (raceMode && playerB.playing);
+  const btn = $("playBtn");
+  btn.textContent = playing ? "⏸ Pause" : "▶ Play";
+  btn.setAttribute("aria-pressed", playing ? "true" : "false");
+}
+player.onStateChange = syncPlayButton;
+playerB.onStateChange = syncPlayButton;
+
 /* The same actions the buttons run, shared with the keyboard shortcuts. */
 function togglePlay() {
-  const btn = $("playBtn");
   if (raceMode) {
     if (player.playing || playerB.playing) { player.stop(); playerB.stop(); }
     else { player.play(); playerB.play(); }
-    btn.textContent = (player.playing || playerB.playing) ? "⏸ Pause" : "▶ Play";
   } else {
     player.toggle();
-    btn.textContent = player.playing ? "⏸ Pause" : "▶ Play";
   }
 }
 function stepOnce() {
@@ -608,7 +619,6 @@ function stepOnce() {
 function restartPlayback() {
   player.restart();
   if (raceMode) playerB.restart();
-  $("playBtn").textContent = "▶ Play";
 }
 $("playBtn").addEventListener("click", togglePlay);
 $("stepBtn").addEventListener("click", stepOnce);
