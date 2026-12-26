@@ -1491,4 +1491,56 @@ read the rows back: bead counts are now in order
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort, intro: introSort, library: librarySort, americanflag: americanFlagSort, bead: beadSort };
+function bingoSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0;
+  const done = [];
+  frames.push(baseFrame(a, {}));
+  // Bingo sort is selection sort that cashes in duplicates: instead
+  // of placing one minimum per pass, it finds the smallest value
+  // still unsorted -- the "bingo" value -- then sweeps the rest of
+  // the array once, swapping every copy of that value into the
+  // sorted prefix in the same pass. With m distinct values it makes
+  // m passes over a shrinking tail, so O(n*m): linear when every
+  // value is equal, quadratic when all are distinct (where it is
+  // just selection sort with an extra sweep). In place, not stable:
+  // a swapped-out element jumps over equals further along.
+  let pos = 0;
+  while (pos < a.length) {
+    let minIdx = pos;
+    for (let i = pos + 1; i < a.length; i++) {
+      comparisons++;
+      frames.push(baseFrame(a, { compare: [i, minIdx], done: done.slice(), line: 1, comparisons, swaps }));
+      if (a[i] < a[minIdx]) minIdx = i;
+    }
+    const bingo = a[minIdx];
+    for (let i = pos; i < a.length; i++) {
+      comparisons++;
+      if (a[i] === bingo) {
+        if (i !== pos) {
+          [a[pos], a[i]] = [a[i], a[pos]];
+          swaps++;
+        }
+        done.push(pos);
+        frames.push(baseFrame(a, { swap: [pos, i], done: done.slice(), line: 2, comparisons, swaps }));
+        pos++;
+      } else {
+        frames.push(baseFrame(a, { compare: [i], done: done.slice(), line: 2, comparisons, swaps }));
+      }
+    }
+  }
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 4, comparisons, swaps }));
+  return { frames, complexity: "O(n\u00b7m), m = distinct values", cases: {
+    best: "O(n) \u2014 every value equal: one scan finds the bingo value and one sweep places them all",
+    average: "O(n\u00b7m) \u2014 m distinct values means m passes over the unsorted tail",
+    worst: "O(n\u00b2) \u2014 all values distinct, so it degenerates to selection sort with an extra sweep per pass",
+    note: "Selection sort that places every copy of the minimum in one pass: find the smallest unsorted value, then swap all of its copies into the sorted prefix. The fewer distinct values, the faster; in place, but not stable.",
+  }, pseudocode:
+`bingoSort(a):
+  scan the unsorted tail for its smallest value (the bingo value)  \u2190 compare
+  sweep the tail, swapping every copy of it into the sorted prefix  \u2190 swap
+  repeat on what is left until nothing is unsorted
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort, intro: introSort, library: librarySort, americanflag: americanFlagSort, bead: beadSort, bingo: bingoSort };
