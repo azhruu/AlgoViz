@@ -1543,4 +1543,68 @@ function bingoSort(input) {
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort, intro: introSort, library: librarySort, americanflag: americanFlagSort, bead: beadSort, bingo: bingoSort };
+function tournamentSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0;
+  const done = [];
+  frames.push(baseFrame(a, {}));
+  // Tournament sort runs a knockout bracket over the array: adjacent
+  // values play a match, the smaller advances, and the bracket winner
+  // (the champion) is the smallest value left. The champion swaps
+  // into the sorted prefix, its leaf is retired, and only the matches
+  // on the path back to the root are replayed -- log n matches per
+  // extraction, so O(n log n) overall like heapsort, at the cost of
+  // an O(n) bracket. Leaves past the end of the array are byes
+  // (sentinel -1, value Infinity) so any length works. In place here,
+  // which makes it unstable: the champion swap jumps elements over
+  // equals.
+  const n = a.length;
+  let size = 1;
+  while (size < n) size *= 2;
+  const tree = new Array(2 * size).fill(-1);
+  for (let i = 0; i < n; i++) tree[size + i] = i;
+  const play = (x, y, line) => {
+    if (x === -1) return y;
+    if (y === -1) return x;
+    comparisons++;
+    frames.push(baseFrame(a, { compare: [x, y], done: done.slice(), line, comparisons, swaps }));
+    return a[x] <= a[y] ? x : y;
+  };
+  for (let node = size - 1; node >= 1; node--) {
+    tree[node] = play(tree[2 * node], tree[2 * node + 1], 1);
+  }
+  const replay = leaf => {
+    for (let node = (size + leaf) >> 1; node >= 1; node >>= 1) {
+      tree[node] = play(tree[2 * node], tree[2 * node + 1], 3);
+    }
+  };
+  for (let pos = 0; pos < n; pos++) {
+    const champ = tree[1];
+    if (champ !== pos) {
+      [a[pos], a[champ]] = [a[champ], a[pos]];
+      swaps++;
+    }
+    done.push(pos);
+    frames.push(baseFrame(a, { swap: [pos, champ], done: done.slice(), line: 2, comparisons, swaps }));
+    if (pos === n - 1) break;
+    // Retire the filled slot's leaf; the champion's leaf now holds
+    // the value displaced by the swap, so both paths replay.
+    tree[size + pos] = -1;
+    replay(pos);
+    if (champ !== pos) replay(champ);
+  }
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 4, comparisons, swaps }));
+  return { frames, complexity: "O(n log n)", cases: {
+    best: "O(n log n) \u2014 the bracket is built and replayed the same way whatever the input order",
+    average: "O(n log n)",
+    worst: "O(n log n) \u2014 each extraction replays only log n matches on the champion's path",
+    note: "A knockout bracket over the array: smaller value wins each match, the champion is the smallest left, then only its path to the root replays. Same O(n log n) guarantee as heapsort but needs an O(n) bracket; not stable in this in-place form.",
+  }, pseudocode:
+`tournamentSort(a): build a knockout bracket over the array
+  play each match: the smaller value advances  \u2190 compare
+  champion (smallest left) swaps into the sorted prefix  \u2190 swap
+  retire the filled leaf, replay its path to the root  \u2190 compare
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort, intro: introSort, library: librarySort, americanflag: americanFlagSort, bead: beadSort, bingo: bingoSort, tournament: tournamentSort };
