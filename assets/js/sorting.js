@@ -1607,4 +1607,79 @@ function tournamentSort(input) {
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort, intro: introSort, library: librarySort, americanflag: americanFlagSort, bead: beadSort, bingo: bingoSort, tournament: tournamentSort };
+function dualPivotQuickSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0;
+  const done = [];
+  frames.push(baseFrame(a, {}));
+  // Dual-pivot quicksort (Yaroslavskiy) partitions around TWO pivots
+  // at once: order the ends so p = a[lo] <= q = a[hi], then one scan
+  // splits the middle three ways -- below p, between p and q, above
+  // q -- and all three parts recurse. Balanced pivots give the same
+  // O(n log n) average as quicksort with fewer comparisons in
+  // practice, which is why Java's Arrays.sort uses it for primitive
+  // arrays (with sampled pivots and an insertion-sort cutoff; this
+  // visualizer keeps the plain end pivots so every step is visible,
+  // which makes sorted input its O(n^2) worst case). When p == q
+  // everything left in the middle equals the pivots, so it is
+  // already in place and only the outer parts recurse -- all-equal
+  // input finishes in one O(n) pass. In place, not stable.
+  const swap = (i, j, line, pivots) => {
+    if (i !== j) { [a[i], a[j]] = [a[j], a[i]]; swaps++; }
+    frames.push(baseFrame(a, { swap: [i, j], pivot: pivots, done: done.slice(), line, comparisons, swaps }));
+  };
+  const sort = (lo, hi) => {
+    if (lo > hi) return;
+    if (lo === hi) { done.push(lo); return; }
+    comparisons++;
+    if (a[lo] > a[hi]) swap(lo, hi, 1, [lo, hi]);
+    else frames.push(baseFrame(a, { compare: [lo, hi], pivot: [lo, hi], done: done.slice(), line: 1, comparisons, swaps }));
+    const p = a[lo], q = a[hi];
+    let lt = lo + 1, gt = hi - 1, i = lo + 1;
+    while (i <= gt) {
+      comparisons++;
+      frames.push(baseFrame(a, { compare: [i], pivot: [lo, hi], done: done.slice(), line: 2, comparisons, swaps }));
+      if (a[i] < p) {
+        swap(lt, i, 3, [lo, hi]);
+        lt++; i++;
+      } else if (a[i] > q) {
+        while (i < gt && a[gt] > q) { comparisons++; gt--; }
+        swap(i, gt, 3, [lo, hi]);
+        gt--;
+      } else {
+        i++;
+      }
+    }
+    lt--; gt++;
+    swap(lo, lt, 4, [lt, gt]);
+    swap(hi, gt, 4, [lt, gt]);
+    done.push(lt);
+    if (gt !== lt) done.push(gt);
+    if (p === q) {
+      // The whole middle equals the pivots: already in final place.
+      for (let k = lt + 1; k < gt; k++) done.push(k);
+      sort(lo, lt - 1);
+      sort(gt + 1, hi);
+    } else {
+      sort(lo, lt - 1);
+      sort(lt + 1, gt - 1);
+      sort(gt + 1, hi);
+    }
+  };
+  sort(0, a.length - 1);
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 5, comparisons, swaps }));
+  return { frames, complexity: "O(n log n)", cases: {
+    best: "O(n log n) — pivots near the terciles split the array into three balanced parts (O(n) when every value is equal)",
+    average: "O(n log n) — fewer comparisons than single-pivot quicksort in practice",
+    worst: "O(n²) — sorted or reverse-sorted input with end pivots leaves almost everything in the middle part",
+    note: "Two pivots partition three ways in one scan: below p, between p and q, above q. Java's Arrays.sort uses this for primitive arrays, with sampled pivots to dodge the sorted-input worst case; in place, not stable.",
+  }, pseudocode:
+`dualPivotQuickSort(a, lo, hi): two pivots split three ways
+  order the ends so p = a[lo] \u2264 q = a[hi]  \u2190 pivots
+  compare a[i] against both pivots  \u2190 compare
+  a[i] < p: swap into the left part \u00b7 a[i] > q: swap into the right part \u00b7 else middle  \u2190 swap
+  swap both pivots into their final places, recurse left / middle / right  \u2190 swap
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort, intro: introSort, library: librarySort, americanflag: americanFlagSort, bead: beadSort, bingo: bingoSort, tournament: tournamentSort, dualpivot: dualPivotQuickSort };
