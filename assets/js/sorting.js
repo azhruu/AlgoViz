@@ -1682,4 +1682,58 @@ function dualPivotQuickSort(input) {
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort, intro: introSort, library: librarySort, americanflag: americanFlagSort, bead: beadSort, bingo: bingoSort, tournament: tournamentSort, dualpivot: dualPivotQuickSort };
+function threeWayQuickSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0;
+  const done = [];
+  frames.push(baseFrame(a, {}));
+  // Three-way quicksort (Dutch national flag partition) splits each
+  // range into < pivot, = pivot and > pivot in one scan, so every
+  // copy of the pivot lands in its final place at once and only the
+  // outer parts recurse. That makes duplicate-heavy input fast --
+  // all-equal input finishes in a single O(n) pass, where plain
+  // two-way quicksort keeps re-partitioning equals. The pivot is the
+  // median of the first, middle and last values, which keeps sorted
+  // and reverse-sorted input balanced; a crafted input can still
+  // force O(n^2). In place, not stable.
+  const swap = (i, j, line, pivotIdx) => {
+    if (i !== j) { [a[i], a[j]] = [a[j], a[i]]; swaps++; }
+    frames.push(baseFrame(a, { swap: [i, j], pivot: pivotIdx, done: done.slice(), line, comparisons, swaps }));
+  };
+  const sort = (lo, hi) => {
+    if (lo > hi) return;
+    if (lo === hi) { done.push(lo); return; }
+    const mid = (lo + hi) >> 1;
+    comparisons += 3;
+    const pivot = [a[lo], a[mid], a[hi]].sort((x, y) => x - y)[1];
+    frames.push(baseFrame(a, { compare: [lo, mid, hi], pivot: [mid], done: done.slice(), line: 1, comparisons, swaps }));
+    let lt = lo, i = lo, gt = hi;
+    while (i <= gt) {
+      comparisons++;
+      frames.push(baseFrame(a, { compare: [i], pivot: [lt], done: done.slice(), line: 2, comparisons, swaps }));
+      if (a[i] < pivot) { swap(lt, i, 3, [lt]); lt++; i++; }
+      else if (a[i] > pivot) { swap(i, gt, 3, [lt]); gt--; }
+      else i++;
+    }
+    for (let k = lt; k <= gt; k++) done.push(k);
+    frames.push(baseFrame(a, { pivot: [lt, gt], done: done.slice(), line: 4, comparisons, swaps }));
+    sort(lo, lt - 1);
+    sort(gt + 1, hi);
+  };
+  sort(0, a.length - 1);
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 5, comparisons, swaps }));
+  return { frames, complexity: "O(n log n)", cases: {
+    best: "O(n) \u2014 every value equal: one Dutch-flag scan puts the whole array in the = pivot band",
+    average: "O(n log n) \u2014 median-of-three pivots, and duplicates never recurse",
+    worst: "O(n\u00b2) \u2014 a crafted input can still defeat median-of-three pivot choice",
+    note: "One scan partitions < pivot / = pivot / > pivot (Dutch national flag), so all copies of the pivot finish together. The duplicate-friendly quicksort; in place, not stable.",
+  }, pseudocode:
+`threeWayQuickSort(a, lo, hi): Dutch national flag partition
+  pivot = median of a[lo], a[mid], a[hi]  \u2190 compare
+  scan i from lo to gt, comparing a[i] with the pivot  \u2190 compare
+  a[i] < pivot: swap to lt \u00b7 a[i] > pivot: swap to gt \u00b7 equal: leave it  \u2190 swap
+  the = pivot band [lt, gt] is final; recurse only outside it  \u2190 pivot band
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort, intro: introSort, library: librarySort, americanflag: americanFlagSort, bead: beadSort, bingo: bingoSort, tournament: tournamentSort, dualpivot: dualPivotQuickSort, threeway: threeWayQuickSort };
