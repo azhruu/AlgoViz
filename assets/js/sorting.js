@@ -1736,4 +1736,48 @@ function threeWayQuickSort(input) {
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort, intro: introSort, library: librarySort, americanflag: americanFlagSort, bead: beadSort, bingo: bingoSort, tournament: tournamentSort, dualpivot: dualPivotQuickSort, threeway: threeWayQuickSort };
+function binaryInsertionSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0;
+  frames.push(baseFrame(a, {}));
+  // Binary insertion sort keeps the same sorted-prefix idea as plain
+  // insertion sort, but finds each key's place with a binary search
+  // (upper bound, so equal values keep their order and the sort stays
+  // stable) instead of walking left one comparison at a time.
+  // Comparisons drop to O(n log n) in every case; the shifts that
+  // open the gap still cost O(n^2) moves, so the total stays O(n^2)
+  // except on already-sorted input, where nothing shifts.
+  for (let i = 1; i < a.length; i++) {
+    const key = a[i];
+    let lo = 0, hi = i;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      comparisons++;
+      frames.push(baseFrame(a, { compare: [mid, i], pivot: [i], line: 2, comparisons, swaps }));
+      if (a[mid] <= key) lo = mid + 1;
+      else hi = mid;
+    }
+    for (let j = i - 1; j >= lo; j--) {
+      a[j + 1] = a[j];
+      swaps++;
+      frames.push(baseFrame(a, { swap: [j, j + 1], pivot: [lo], line: 3, comparisons, swaps }));
+    }
+    a[lo] = key;
+    frames.push(baseFrame(a, { pivot: [lo], line: 4, comparisons, swaps }));
+  }
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 5, comparisons, swaps }));
+  return { frames, complexity: "O(n\u00b2)", cases: {
+    best: "O(n log n) \u2014 already sorted: binary search still runs, but nothing shifts",
+    average: "O(n\u00b2) \u2014 comparisons are O(n log n), the shifts to open each gap dominate",
+    worst: "O(n\u00b2) \u2014 reverse-sorted input shifts the whole prefix every time",
+    note: "Insertion sort with a binary search for the insertion point (upper bound, so it stays stable): far fewer comparisons, the same number of moves. In place, O(1) extra space.",
+  }, pseudocode:
+`binaryInsertionSort(a): sorted prefix grows one by one
+  for i = 1 \u2026 n-1: key = a[i]
+    pos = upper bound of key in a[0..i-1] (binary search)  \u2190 compare
+    shift a[pos..i-1] one place right  \u2190 shift
+    a[pos] = key  \u2190 insert
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort, intro: introSort, library: librarySort, americanflag: americanFlagSort, bead: beadSort, bingo: bingoSort, tournament: tournamentSort, dualpivot: dualPivotQuickSort, threeway: threeWayQuickSort, binaryinsertion: binaryInsertionSort };
