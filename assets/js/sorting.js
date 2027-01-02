@@ -1780,4 +1780,53 @@ function binaryInsertionSort(input) {
 array fully sorted` };
 }
 
-const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort, intro: introSort, library: librarySort, americanflag: americanFlagSort, bead: beadSort, bingo: bingoSort, tournament: tournamentSort, dualpivot: dualPivotQuickSort, threeway: threeWayQuickSort, binaryinsertion: binaryInsertionSort };
+function doubleSelectionSort(input) {
+  const a = input.slice(), frames = [];
+  let comparisons = 0, swaps = 0;
+  const done = [];
+  frames.push(baseFrame(a, {}));
+  // Double selection sort scans the unsorted middle once per pass
+  // for BOTH its minimum and its maximum, then locks the minimum at
+  // the left end and the maximum at the right end. Halving the
+  // number of passes does not change the O(n^2) comparison total,
+  // but it does at most two swaps per pass, so writes stay O(n).
+  // Care is needed when the maximum sits at the left end: swapping
+  // the minimum in moves the maximum to the minimum's old slot.
+  const swap = (i, j, line) => {
+    if (i === j) return;
+    [a[i], a[j]] = [a[j], a[i]];
+    swaps++;
+    frames.push(baseFrame(a, { swap: [i, j], done: done.slice(), line, comparisons, swaps }));
+  };
+  let lo = 0, hi = a.length - 1;
+  while (lo < hi) {
+    let min = lo, max = lo;
+    for (let j = lo + 1; j <= hi; j++) {
+      comparisons += 2;
+      frames.push(baseFrame(a, { compare: [j], pivot: [min, max], done: done.slice(), line: 2, comparisons, swaps }));
+      if (a[j] < a[min]) min = j;
+      if (a[j] > a[max]) max = j;
+    }
+    swap(lo, min, 3);
+    if (max === lo) max = min;
+    swap(hi, max, 4);
+    done.push(lo, hi);
+    lo++; hi--;
+  }
+  if (lo === hi) done.push(lo);
+  frames.push(baseFrame(a, { done: a.map((_, i) => i), line: 5, comparisons, swaps }));
+  return { frames, complexity: "O(n²)", cases: {
+    best: "O(n²) — every pass scans the whole unsorted middle for both extremes",
+    average: "O(n²) — half as many passes as selection sort, the same comparison total",
+    worst: "O(n²)",
+    note: "Selection sort from both ends at once: one scan finds the minimum and the maximum, two swaps lock both in place. At most O(n) swaps total; in place, not stable.",
+  }, pseudocode:
+`doubleSelectionSort(a): lock both ends each pass
+  lo = 0, hi = n-1
+  while lo < hi: scan a[lo..hi] for min and max  ← compare
+    swap a[lo], a[min]  (if max was at lo, it moved to min)  ← swap
+    swap a[hi], a[max]; lo++, hi--  ← swap
+array fully sorted` };
+}
+
+const SORTING = { bubble: bubbleSort, selection: selectionSort, insertion: insertionSort, merge: mergeSort, quick: quickSort, heap: heapSort, shell: shellSort, counting: countingSort, radix: radixSort, bucket: bucketSort, cocktail: cocktailSort, gnome: gnomeSort, oddeven: oddEvenSort, comb: combSort, pancake: pancakeSort, cycle: cycleSort, strand: strandSort, stooge: stoogeSort, tim: timSort, pigeonhole: pigeonholeSort, bitonic: bitonicSort, tree: treeSort, flash: flashSort, intro: introSort, library: librarySort, americanflag: americanFlagSort, bead: beadSort, bingo: bingoSort, tournament: tournamentSort, dualpivot: dualPivotQuickSort, threeway: threeWayQuickSort, binaryinsertion: binaryInsertionSort, doubleselection: doubleSelectionSort };
